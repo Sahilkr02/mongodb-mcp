@@ -1,5 +1,7 @@
+import { MCP_ERROR_CODES } from "../models/mcpSpecConstants.js";
+
 export class AppError extends Error {
-  constructor(message, statusCode = 500, code = "INTERNAL_ERROR") {
+  constructor(message, statusCode = 500, code = MCP_ERROR_CODES.INTERNAL_ERROR) {
     super(message);
     this.name = this.constructor.name;
     this.statusCode = statusCode;
@@ -10,18 +12,18 @@ export class AppError extends Error {
 
 export class ValidationError extends AppError {
   constructor(message) {
-    super(message, 400, "VALIDATION_ERROR");
+    super(message, 400, MCP_ERROR_CODES.INVALID_PARAMS);
   }
 }
 
 export class NotFoundError extends AppError {
   constructor(message) {
-    super(message, 404, "NOT_FOUND");
+    super(message, 404, MCP_ERROR_CODES.INVALID_PARAMS);
   }
 }
 
 export class DatabaseError extends AppError {
   constructor(message) {
-    super(message, 500, "DATABASE_ERROR");
+    super(message, 500, MCP_ERROR_CODES.INTERNAL_ERROR);
   }
 }

@@ -68,12 +68,12 @@ describe("Config & Error Utils", () => {
     const notFoundErr = new NotFoundError("Memory not found");
     expect(notFoundErr).toBeInstanceOf(AppError);
     expect(notFoundErr.statusCode).toBe(404);
-    expect(notFoundErr.code).toBe("NOT_FOUND");
+    expect(notFoundErr.code).toBe(-32602);
 
     const valErr = new ValidationError("Invalid field");
     expect(valErr).toBeInstanceOf(AppError);
     expect(valErr.statusCode).toBe(400);
-    expect(valErr.code).toBe("VALIDATION_ERROR");
+    expect(valErr.code).toBe(-32602);
 
     const dbErr = new DatabaseError("Connection failed");
     expect(dbErr).toBeInstanceOf(AppError);
