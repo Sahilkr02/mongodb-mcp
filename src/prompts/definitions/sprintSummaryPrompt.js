@@ -8,6 +8,9 @@ export function registerSprintSummaryPrompt(server, service) {
     async ({ projectId }) => {
       const summary = await service.summarizeProject(projectId, []);
       return {
+        resultType: "complete",
+        ttlMs: 300000,
+        cacheScope: "project",
         messages: [
           {
             role: "user",

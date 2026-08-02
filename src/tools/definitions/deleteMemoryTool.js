@@ -15,6 +15,7 @@ export function registerDeleteMemoryTool(server, service) {
     async ({ id, permanent }) => {
       const result = await service.deleteMemory(id, permanent);
       return {
+        resultType: "complete",
         content: [
           {
             type: "text",

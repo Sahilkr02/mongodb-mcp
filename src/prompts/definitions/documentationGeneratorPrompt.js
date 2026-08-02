@@ -14,6 +14,9 @@ export function registerDocumentationGeneratorPrompt(server, service) {
         "api"
       ]);
       return {
+        resultType: "complete",
+        ttlMs: 300000,
+        cacheScope: "project",
         messages: [
           {
             role: "user",

@@ -14,6 +14,7 @@ export function registerUpdateMemoryTool(server, service) {
     async (params) => {
       const updated = await service.updateMemory(params);
       return {
+        resultType: "complete",
         content: [
           {
             type: "text",

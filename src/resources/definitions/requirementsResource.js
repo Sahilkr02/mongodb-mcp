@@ -12,6 +12,9 @@ export function registerRequirementsResource(server, service) {
         type: "requirement"
       });
       return {
+        resultType: "complete",
+        ttlMs: 300000,
+        cacheScope: "project",
         contents: [
           {
             uri: uri.href,

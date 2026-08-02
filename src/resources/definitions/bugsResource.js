@@ -7,6 +7,9 @@ export function registerBugsResource(server, service) {
     async (uri, { projectId }) => {
       const list = await service.listMemories({ projectId, type: "bug" });
       return {
+        resultType: "complete",
+        ttlMs: 300000,
+        cacheScope: "project",
         contents: [
           {
             uri: uri.href,

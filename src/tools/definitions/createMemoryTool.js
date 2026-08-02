@@ -24,6 +24,7 @@ export function registerCreateMemoryTool(server, service) {
     async (params) => {
       const memory = await service.createMemory(params);
       return {
+        resultType: "complete",
         content: [
           {
             type: "text",

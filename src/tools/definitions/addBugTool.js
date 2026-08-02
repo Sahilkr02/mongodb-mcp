@@ -26,6 +26,7 @@ export function registerAddBugTool(server, service) {
         tags: combinedTags
       });
       return {
+        resultType: "complete",
         content: [
           {
             type: "text",

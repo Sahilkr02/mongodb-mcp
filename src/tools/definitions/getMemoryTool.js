@@ -10,6 +10,7 @@ export function registerGetMemoryTool(server, service) {
     async ({ id }) => {
       const memory = await service.getMemory(id);
       return {
+        resultType: "complete",
         content: [
           {
             type: "text",

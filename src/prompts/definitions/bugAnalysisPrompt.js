@@ -8,6 +8,9 @@ export function registerBugAnalysisPrompt(server, service) {
     async ({ projectId }) => {
       const summary = await service.summarizeProject(projectId, ["bug"]);
       return {
+        resultType: "complete",
+        ttlMs: 300000,
+        cacheScope: "project",
         messages: [
           {
             role: "user",

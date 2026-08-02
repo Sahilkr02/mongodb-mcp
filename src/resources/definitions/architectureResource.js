@@ -12,6 +12,9 @@ export function registerArchitectureResource(server, service) {
         type: "architecture"
       });
       return {
+        resultType: "complete",
+        ttlMs: 300000,
+        cacheScope: "project",
         contents: [
           {
             uri: uri.href,

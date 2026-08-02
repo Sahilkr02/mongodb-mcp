@@ -23,6 +23,7 @@ export function registerAddNoteTool(server, service) {
         tags
       });
       return {
+        resultType: "complete",
         content: [
           {
             type: "text",

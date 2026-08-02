@@ -14,6 +14,7 @@ export function registerRecentMemoriesTool(server, service) {
     async ({ projectId, limit }) => {
       const results = await service.recentMemories(projectId, limit);
       return {
+        resultType: "complete",
         content: [
           {
             type: "text",

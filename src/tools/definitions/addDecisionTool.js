@@ -26,6 +26,7 @@ export function registerAddDecisionTool(server, service) {
         tags: combinedTags
       });
       return {
+        resultType: "complete",
         content: [
           {
             type: "text",

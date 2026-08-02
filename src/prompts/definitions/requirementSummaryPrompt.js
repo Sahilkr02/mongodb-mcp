@@ -10,6 +10,9 @@ export function registerRequirementSummaryPrompt(server, service) {
         "requirement"
       ]);
       return {
+        resultType: "complete",
+        ttlMs: 300000,
+        cacheScope: "project",
         messages: [
           {
             role: "user",

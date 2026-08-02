@@ -16,6 +16,7 @@ export function registerListMemoriesTool(server, service) {
     async (params) => {
       const result = await service.listMemories(params);
       return {
+        resultType: "complete",
         content: [
           {
             type: "text",

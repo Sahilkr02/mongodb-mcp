@@ -16,6 +16,7 @@ export function registerSearchByTypeTool(server, service) {
     async ({ type, projectId, limit }) => {
       const results = await service.searchByType(type, { projectId, limit });
       return {
+        resultType: "complete",
         content: [
           {
             type: "text",

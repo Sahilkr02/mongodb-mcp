@@ -10,6 +10,7 @@ export function registerGetProjectContextTool(server, service) {
     async ({ projectId }) => {
       const context = await service.getProjectContext(projectId);
       return {
+        resultType: "complete",
         content: [
           {
             type: "text",

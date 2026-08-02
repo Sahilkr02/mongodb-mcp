@@ -15,6 +15,7 @@ export function registerSearchMemoryTool(server, service) {
     async ({ query, projectId, limit }) => {
       const results = await service.searchMemories(query, { projectId, limit });
       return {
+        resultType: "complete",
         content: [
           {
             type: "text",

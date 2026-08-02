@@ -11,6 +11,9 @@ export function registerArchitectureReviewPrompt(server, service) {
         "architecture"
       ]);
       return {
+        resultType: "complete",
+        ttlMs: 300000,
+        cacheScope: "project",
         messages: [
           {
             role: "user",

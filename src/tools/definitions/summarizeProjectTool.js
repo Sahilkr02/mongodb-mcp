@@ -15,6 +15,7 @@ export function registerSummarizeProjectTool(server, service) {
     async ({ projectId, types }) => {
       const summary = await service.summarizeProject(projectId, types);
       return {
+        resultType: "complete",
         content: [
           {
             type: "text",

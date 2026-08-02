@@ -15,6 +15,7 @@ export function registerSearchByTagTool(server, service) {
     async ({ tags, projectId, limit }) => {
       const results = await service.searchByTag(tags, { projectId, limit });
       return {
+        resultType: "complete",
         content: [
           {
             type: "text",

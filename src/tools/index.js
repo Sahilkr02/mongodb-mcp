@@ -31,3 +31,25 @@ export function registerTools(server, service) {
   registerAddBugTool(server, service);
   registerAddDecisionTool(server, service);
 }
+
+export function getDeterministicToolsList(server) {
+  const registered = server._registeredTools || {};
+  const tools = Object.values(registered)
+    .map((t) => {
+      const toolObj = t.tool || t;
+      return {
+        name: toolObj.name || t.name,
+        description: toolObj.description || t.description,
+        inputSchema: toolObj.inputSchema || toolObj.parameters || t.inputSchema || t.parameters
+      };
+    })
+    .sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+
+  return {
+    resultType: "complete",
+    ttlMs: 300000,
+    cacheScope: "project",
+    tools
+  };
+}
+

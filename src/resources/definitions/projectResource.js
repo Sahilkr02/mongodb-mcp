@@ -7,6 +7,9 @@ export function registerProjectResource(server, service) {
     async (uri, { projectId }) => {
       const context = await service.getProjectContext(projectId);
       return {
+        resultType: "complete",
+        ttlMs: 300000,
+        cacheScope: "project",
         contents: [
           {
             uri: uri.href,

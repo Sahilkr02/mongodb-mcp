@@ -23,6 +23,7 @@ export function registerVectorSearchMemoryTool(server, service) {
         limit
       });
       return {
+        resultType: "complete",
         content: [
           {
             type: "text",
