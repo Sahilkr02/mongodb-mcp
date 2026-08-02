@@ -1,5 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { createMemorySchema, updateMemorySchema, queryMemorySchema } from "../../src/schemas/memorySchema.js";
+import {
+  createMemorySchema,
+  updateMemorySchema,
+  queryMemorySchema
+} from "../../src/schemas/memorySchema.js";
 
 describe("Memory Schema Validation", () => {
   describe("createMemorySchema", () => {

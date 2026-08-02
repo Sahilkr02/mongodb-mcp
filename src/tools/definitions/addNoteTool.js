@@ -8,7 +8,11 @@ export function registerAddNoteTool(server, service) {
       projectId: z.string().describe("Unique identifier for the project"),
       title: z.string().describe("Headline for the note"),
       content: z.string().describe("Detailed note content"),
-      tags: z.array(z.string()).optional().default([]).describe("Searchable tags")
+      tags: z
+        .array(z.string())
+        .optional()
+        .default([])
+        .describe("Searchable tags")
     },
     async ({ projectId, title, content, tags }) => {
       const memory = await service.createMemory({
@@ -22,7 +26,11 @@ export function registerAddNoteTool(server, service) {
         content: [
           {
             type: "text",
-            text: JSON.stringify({ message: "Note added successfully", memory }, null, 2)
+            text: JSON.stringify(
+              { message: "Note added successfully", memory },
+              null,
+              2
+            )
           }
         ]
       };

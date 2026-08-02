@@ -4,7 +4,9 @@ import { MEMORY_TYPES } from "../models/memoryTypes.js";
 export const createMemorySchema = z.object({
   projectId: z.string().min(1, "projectId is required"),
   type: z.enum(MEMORY_TYPES, {
-    errorMap: () => ({ message: `Invalid type. Must be one of: ${MEMORY_TYPES.join(", ")}` })
+    errorMap: () => ({
+      message: `Invalid type. Must be one of: ${MEMORY_TYPES.join(", ")}`
+    })
   }),
   title: z.string().min(1, "title is required").max(200),
   content: z.string().min(1, "content is required"),

@@ -6,7 +6,11 @@ export function registerDeleteMemoryTool(server, service) {
     "Delete a memory entry by ID (soft delete by default)",
     {
       id: z.string().describe("Database ID of the memory to delete"),
-      permanent: z.boolean().optional().default(false).describe("Whether to hard delete permanently")
+      permanent: z
+        .boolean()
+        .optional()
+        .default(false)
+        .describe("Whether to hard delete permanently")
     },
     async ({ id, permanent }) => {
       const result = await service.deleteMemory(id, permanent);

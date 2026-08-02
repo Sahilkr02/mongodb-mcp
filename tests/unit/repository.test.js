@@ -1,6 +1,11 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from "vitest";
 import { MongoMemoryServer } from "mongodb-memory-server";
-import { connectDatabase, closeDatabase, createIndexes, getDatabase } from "../../src/database/index.js";
+import {
+  connectDatabase,
+  closeDatabase,
+  createIndexes,
+  getDatabase
+} from "../../src/database/index.js";
 import { MemoryRepository } from "../../src/repositories/memoryRepository.js";
 
 describe("MemoryRepository", () => {
@@ -94,7 +99,9 @@ describe("MemoryRepository", () => {
     const invalidRes = await repo.update("invalid-id", { title: "New Title" });
     expect(invalidRes).toBeNull();
 
-    const nonExistentRes = await repo.update("507f1f77bcf86cd799439011", { title: "New Title" });
+    const nonExistentRes = await repo.update("507f1f77bcf86cd799439011", {
+      title: "New Title"
+    });
     expect(nonExistentRes).toBeNull();
   });
 
@@ -116,7 +123,9 @@ describe("MemoryRepository", () => {
 
     // Verify it still exists in the collection with isDeleted: true
     const db = getDatabase();
-    const rawDoc = await db.collection("memories").findOne({ _id: created._id });
+    const rawDoc = await db
+      .collection("memories")
+      .findOne({ _id: created._id });
     expect(rawDoc).not.toBeNull();
     expect(rawDoc.isDeleted).toBe(true);
   });
@@ -135,7 +144,9 @@ describe("MemoryRepository", () => {
     expect(deleteResult).toBe(true);
 
     const db = getDatabase();
-    const rawDoc = await db.collection("memories").findOne({ _id: created._id });
+    const rawDoc = await db
+      .collection("memories")
+      .findOne({ _id: created._id });
     expect(rawDoc).toBeNull();
   });
 
@@ -148,10 +159,34 @@ describe("MemoryRepository", () => {
   });
 
   it("should list active memories with pagination and filters", async () => {
-    await repo.create({ projectId: "proj-1", type: "decision", title: "Doc 1", content: "C1", tags: [] });
-    await repo.create({ projectId: "proj-1", type: "bug", title: "Doc 2", content: "C2", tags: [] });
-    await repo.create({ projectId: "proj-2", type: "decision", title: "Doc 3", content: "C3", tags: [] });
-    const deleted = await repo.create({ projectId: "proj-1", type: "decision", title: "Doc 4", content: "C4", tags: [] });
+    await repo.create({
+      projectId: "proj-1",
+      type: "decision",
+      title: "Doc 1",
+      content: "C1",
+      tags: []
+    });
+    await repo.create({
+      projectId: "proj-1",
+      type: "bug",
+      title: "Doc 2",
+      content: "C2",
+      tags: []
+    });
+    await repo.create({
+      projectId: "proj-2",
+      type: "decision",
+      title: "Doc 3",
+      content: "C3",
+      tags: []
+    });
+    const deleted = await repo.create({
+      projectId: "proj-1",
+      type: "decision",
+      title: "Doc 4",
+      content: "C4",
+      tags: []
+    });
     await repo.delete(deleted._id.toString());
 
     // List all in proj-1
@@ -161,7 +196,10 @@ describe("MemoryRepository", () => {
     expect(resProj1.items.map((i) => i.title)).toEqual(["Doc 2", "Doc 1"]);
 
     // List by type decision in proj-1
-    const resDecision = await repo.list({ projectId: "proj-1", type: "decision" });
+    const resDecision = await repo.list({
+      projectId: "proj-1",
+      type: "decision"
+    });
     expect(resDecision.total).toBe(1);
     expect(resDecision.items[0].title).toBe("Doc 1");
 
@@ -189,7 +227,9 @@ describe("MemoryRepository", () => {
       tags: ["deployment"]
     });
 
-    const searchRes = await repo.searchFullText("microservices", { projectId: "proj-1" });
+    const searchRes = await repo.searchFullText("microservices", {
+      projectId: "proj-1"
+    });
     expect(searchRes).toHaveLength(1);
     expect(searchRes[0].title).toBe("Microservices design");
   });

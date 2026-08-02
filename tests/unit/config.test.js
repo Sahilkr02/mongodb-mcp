@@ -1,6 +1,11 @@
 import { describe, it, expect } from "vitest";
 import { loadConfig } from "../../src/config/index.js";
-import { AppError, NotFoundError, ValidationError, DatabaseError } from "../../src/utils/errors.js";
+import {
+  AppError,
+  NotFoundError,
+  ValidationError,
+  DatabaseError
+} from "../../src/utils/errors.js";
 
 describe("Config & Error Utils", () => {
   it("should validate default configuration successfully", () => {

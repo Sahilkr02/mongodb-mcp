@@ -6,7 +6,10 @@ export function registerSearchMemoryTool(server, service) {
     "Full-text keyword search across titles, contents, and tags",
     {
       query: z.string().describe("Search term or phrase"),
-      projectId: z.string().optional().describe("Scope search to specific project"),
+      projectId: z
+        .string()
+        .optional()
+        .describe("Scope search to specific project"),
       limit: z.number().optional().default(20).describe("Max items to return")
     },
     async ({ query, projectId, limit }) => {

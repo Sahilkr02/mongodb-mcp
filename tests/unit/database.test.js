@@ -1,6 +1,11 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { MongoMemoryServer } from "mongodb-memory-server";
-import { connectDatabase, getDatabase, closeDatabase, createIndexes } from "../../src/database/index.js";
+import {
+  connectDatabase,
+  getDatabase,
+  closeDatabase,
+  createIndexes
+} from "../../src/database/index.js";
 
 describe("Database Manager", () => {
   let mongod;

@@ -1,6 +1,10 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { MongoMemoryServer } from "mongodb-memory-server";
-import { connectDatabase, closeDatabase, createIndexes } from "../../src/database/index.js";
+import {
+  connectDatabase,
+  closeDatabase,
+  createIndexes
+} from "../../src/database/index.js";
 import { MemoryService } from "../../src/services/memoryService.js";
 import { NotFoundError } from "../../src/utils/errors.js";
 
@@ -48,8 +52,12 @@ describe("MemoryService", () => {
   });
 
   it("should throw NotFoundError for non-existent or invalid memory ID (getMemory)", async () => {
-    await expect(service.getMemory("507f1f77bcf86cd799439011")).rejects.toThrow(NotFoundError);
-    await expect(service.getMemory("invalid-id")).rejects.toThrow(NotFoundError);
+    await expect(service.getMemory("507f1f77bcf86cd799439011")).rejects.toThrow(
+      NotFoundError
+    );
+    await expect(service.getMemory("invalid-id")).rejects.toThrow(
+      NotFoundError
+    );
   });
 
   it("should update an existing memory (updateMemory)", async () => {
@@ -90,15 +98,23 @@ describe("MemoryService", () => {
     const res = await service.deleteMemory(created._id.toString());
     expect(res).toEqual({ success: true, id: created._id.toString() });
 
-    await expect(service.getMemory(created._id.toString())).rejects.toThrow(NotFoundError);
+    await expect(service.getMemory(created._id.toString())).rejects.toThrow(
+      NotFoundError
+    );
   });
 
   it("should throw NotFoundError when deleting non-existent memory (deleteMemory)", async () => {
-    await expect(service.deleteMemory("507f1f77bcf86cd799439011")).rejects.toThrow(NotFoundError);
+    await expect(
+      service.deleteMemory("507f1f77bcf86cd799439011")
+    ).rejects.toThrow(NotFoundError);
   });
 
   it("should list memories with pagination and filters (listMemories)", async () => {
-    const result = await service.listMemories({ projectId: "proj-svc", limit: 10, skip: 0 });
+    const result = await service.listMemories({
+      projectId: "proj-svc",
+      limit: 10,
+      skip: 0
+    });
     expect(result.items).toBeDefined();
     expect(Array.isArray(result.items)).toBe(true);
     expect(result.total).toBeGreaterThan(0);
@@ -114,11 +130,17 @@ describe("MemoryService", () => {
     });
 
     // Empty query should return recent memories
-    const recent = await service.searchMemories("", { projectId: "proj-search", limit: 5 });
+    const recent = await service.searchMemories("", {
+      projectId: "proj-search",
+      limit: 5
+    });
     expect(recent.length).toBeGreaterThan(0);
 
     // Full text search query
-    const results = await service.searchMemories("Kafka", { projectId: "proj-search", limit: 5 });
+    const results = await service.searchMemories("Kafka", {
+      projectId: "proj-search",
+      limit: 5
+    });
     expect(results.length).toBeGreaterThan(0);
     expect(results[0].title).toBe("Microservices Blueprint");
   });
@@ -132,9 +154,14 @@ describe("MemoryService", () => {
   });
 
   it("should summarize project as markdown (summarizeProject)", async () => {
-    const summary = await service.summarizeProject("proj-svc", ["requirement", "decision"]);
+    const summary = await service.summarizeProject("proj-svc", [
+      "requirement",
+      "decision"
+    ]);
     expect(summary.projectId).toBe("proj-svc");
-    expect(summary.summaryText).toContain("# Project Knowledge Summary: proj-svc");
+    expect(summary.summaryText).toContain(
+      "# Project Knowledge Summary: proj-svc"
+    );
     expect(summary.summaryText).toContain("Password Strength");
   });
 });

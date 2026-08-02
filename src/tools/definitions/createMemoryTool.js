@@ -10,8 +10,16 @@ export function registerCreateMemoryTool(server, service) {
       type: z.enum(MEMORY_TYPES).describe("Category of memory"),
       title: z.string().describe("Short headline or summary title"),
       content: z.string().describe("Detailed memory content"),
-      tags: z.array(z.string()).optional().default([]).describe("Searchable tag list"),
-      metadata: z.record(z.any()).optional().default({}).describe("Custom key-value pairs")
+      tags: z
+        .array(z.string())
+        .optional()
+        .default([])
+        .describe("Searchable tag list"),
+      metadata: z
+        .record(z.any())
+        .optional()
+        .default({})
+        .describe("Custom key-value pairs")
     },
     async (params) => {
       const memory = await service.createMemory(params);
@@ -19,7 +27,11 @@ export function registerCreateMemoryTool(server, service) {
         content: [
           {
             type: "text",
-            text: JSON.stringify({ message: "Memory created successfully", memory }, null, 2)
+            text: JSON.stringify(
+              { message: "Memory created successfully", memory },
+              null,
+              2
+            )
           }
         ]
       };

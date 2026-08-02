@@ -6,7 +6,11 @@ export function registerCodeReviewPrompt(server, service) {
     "Generate a code review prompt based on recorded decisions, bugs, and requirements",
     { projectId: z.string().describe("Project ID to evaluate") },
     async ({ projectId }) => {
-      const summary = await service.summarizeProject(projectId, ["decision", "bug", "requirement"]);
+      const summary = await service.summarizeProject(projectId, [
+        "decision",
+        "bug",
+        "requirement"
+      ]);
       return {
         messages: [
           {

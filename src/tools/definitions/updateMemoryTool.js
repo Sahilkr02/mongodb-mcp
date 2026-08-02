@@ -17,7 +17,11 @@ export function registerUpdateMemoryTool(server, service) {
         content: [
           {
             type: "text",
-            text: JSON.stringify({ message: "Memory updated successfully", updated }, null, 2)
+            text: JSON.stringify(
+              { message: "Memory updated successfully", updated },
+              null,
+              2
+            )
           }
         ]
       };

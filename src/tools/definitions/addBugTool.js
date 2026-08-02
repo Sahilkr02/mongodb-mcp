@@ -7,8 +7,14 @@ export function registerAddBugTool(server, service) {
     {
       projectId: z.string().describe("Unique identifier for the project"),
       title: z.string().describe("Bug headline or summary"),
-      content: z.string().describe("Bug report details, reproduction steps, or resolution"),
-      tags: z.array(z.string()).optional().default([]).describe("Searchable tags")
+      content: z
+        .string()
+        .describe("Bug report details, reproduction steps, or resolution"),
+      tags: z
+        .array(z.string())
+        .optional()
+        .default([])
+        .describe("Searchable tags")
     },
     async ({ projectId, title, content, tags = [] }) => {
       const combinedTags = Array.from(new Set(["bug", ...tags]));
@@ -23,7 +29,11 @@ export function registerAddBugTool(server, service) {
         content: [
           {
             type: "text",
-            text: JSON.stringify({ message: "Bug logged successfully", memory }, null, 2)
+            text: JSON.stringify(
+              { message: "Bug logged successfully", memory },
+              null,
+              2
+            )
           }
         ]
       };

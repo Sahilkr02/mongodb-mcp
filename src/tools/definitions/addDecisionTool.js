@@ -7,8 +7,14 @@ export function registerAddDecisionTool(server, service) {
     {
       projectId: z.string().describe("Unique identifier for the project"),
       title: z.string().describe("Decision title"),
-      content: z.string().describe("Decision context, rationale, and consequences"),
-      tags: z.array(z.string()).optional().default([]).describe("Searchable tags")
+      content: z
+        .string()
+        .describe("Decision context, rationale, and consequences"),
+      tags: z
+        .array(z.string())
+        .optional()
+        .default([])
+        .describe("Searchable tags")
     },
     async ({ projectId, title, content, tags = [] }) => {
       const combinedTags = Array.from(new Set(["decision", ...tags]));
@@ -23,7 +29,11 @@ export function registerAddDecisionTool(server, service) {
         content: [
           {
             type: "text",
-            text: JSON.stringify({ message: "Decision recorded successfully", memory }, null, 2)
+            text: JSON.stringify(
+              { message: "Decision recorded successfully", memory },
+              null,
+              2
+            )
           }
         ]
       };

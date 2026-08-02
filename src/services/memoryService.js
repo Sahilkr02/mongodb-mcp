@@ -1,5 +1,8 @@
 import { MemoryRepository } from "../repositories/memoryRepository.js";
-import { createMemorySchema, updateMemorySchema } from "../schemas/memorySchema.js";
+import {
+  createMemorySchema,
+  updateMemorySchema
+} from "../schemas/memorySchema.js";
 import { NotFoundError } from "../utils/errors.js";
 
 export class MemoryService {
@@ -24,7 +27,9 @@ export class MemoryService {
     const validated = updateMemorySchema.parse(input);
     const updated = await this.repo.update(validated.id, validated);
     if (!updated) {
-      throw new NotFoundError(`Memory item with ID '${validated.id}' not found`);
+      throw new NotFoundError(
+        `Memory item with ID '${validated.id}' not found`
+      );
     }
     return updated;
   }
@@ -105,4 +110,3 @@ export class MemoryService {
     return await this.searchMemories(String(vector), options);
   }
 }
-

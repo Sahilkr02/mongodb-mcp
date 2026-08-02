@@ -4,9 +4,13 @@ import { z } from "zod";
 dotenv.config();
 
 const configSchema = z.object({
-  NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
+  NODE_ENV: z
+    .enum(["development", "production", "test"])
+    .default("development"),
   MONGODB_URI: z.string().default("mongodb://localhost:27017/agent_memory"),
-  LOG_LEVEL: z.enum(["error", "warn", "info", "http", "verbose", "debug", "silly"]).default("info")
+  LOG_LEVEL: z
+    .enum(["error", "warn", "info", "http", "verbose", "debug", "silly"])
+    .default("info")
 });
 
 export function loadConfig(envOverride = null) {

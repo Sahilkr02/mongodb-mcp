@@ -33,6 +33,7 @@ cp .env.example .env
 ```
 
 Default variables:
+
 ```ini
 NODE_ENV=development
 PORT=3000

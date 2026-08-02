@@ -5,7 +5,10 @@ export function registerRecentMemoriesTool(server, service) {
     "recent_memories",
     "Fetch most recent memories for a project",
     {
-      projectId: z.string().optional().describe("Project ID to retrieve recent memories for"),
+      projectId: z
+        .string()
+        .optional()
+        .describe("Project ID to retrieve recent memories for"),
       limit: z.number().optional().default(10).describe("Max items to return")
     },
     async ({ projectId, limit }) => {

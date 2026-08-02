@@ -7,7 +7,10 @@ export function registerSearchByTypeTool(server, service) {
     "Filter memories by memory type (e.g. decision, bug, requirement)",
     {
       type: z.enum(MEMORY_TYPES).describe("Memory category/type"),
-      projectId: z.string().optional().describe("Scope search to specific project"),
+      projectId: z
+        .string()
+        .optional()
+        .describe("Scope search to specific project"),
       limit: z.number().optional().default(20).describe("Max items to return")
     },
     async ({ type, projectId, limit }) => {

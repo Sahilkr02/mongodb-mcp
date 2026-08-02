@@ -3,9 +3,14 @@ import { ResourceTemplate } from "@modelcontextprotocol/sdk/server/mcp.js";
 export function registerArchitectureResource(server, service) {
   server.resource(
     "project-architecture",
-    new ResourceTemplate("memory://architecture/{projectId}", { list: undefined }),
+    new ResourceTemplate("memory://architecture/{projectId}", {
+      list: undefined
+    }),
     async (uri, { projectId }) => {
-      const list = await service.listMemories({ projectId, type: "architecture" });
+      const list = await service.listMemories({
+        projectId,
+        type: "architecture"
+      });
       return {
         contents: [
           {

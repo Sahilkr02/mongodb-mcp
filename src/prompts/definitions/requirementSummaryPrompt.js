@@ -6,7 +6,9 @@ export function registerRequirementSummaryPrompt(server, service) {
     "Generate a requirement summary prompt based on recorded requirement memories",
     { projectId: z.string().describe("Project ID for requirement summary") },
     async ({ projectId }) => {
-      const summary = await service.summarizeProject(projectId, ["requirement"]);
+      const summary = await service.summarizeProject(projectId, [
+        "requirement"
+      ]);
       return {
         messages: [
           {

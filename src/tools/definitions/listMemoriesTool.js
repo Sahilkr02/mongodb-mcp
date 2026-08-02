@@ -5,7 +5,10 @@ export function registerListMemoriesTool(server, service) {
     "list_memories",
     "List memories for a project with optional pagination and type filter",
     {
-      projectId: z.string().optional().describe("Filter memories by project ID"),
+      projectId: z
+        .string()
+        .optional()
+        .describe("Filter memories by project ID"),
       type: z.string().optional().describe("Filter memories by type"),
       limit: z.number().optional().default(20).describe("Max items to return"),
       skip: z.number().optional().default(0).describe("Number of items to skip")

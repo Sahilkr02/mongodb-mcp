@@ -3,7 +3,11 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { fileURLToPath } from "url";
 import path from "path";
 import { config } from "./config/index.js";
-import { connectDatabase, createIndexes, closeDatabase } from "./database/index.js";
+import {
+  connectDatabase,
+  createIndexes,
+  closeDatabase
+} from "./database/index.js";
 import { MemoryService } from "./services/memoryService.js";
 import { registerTools } from "./tools/index.js";
 import { registerResources } from "./resources/index.js";
@@ -60,11 +64,16 @@ export async function startServer(customConfig = config) {
   return { server, transport, memoryService };
 }
 
-const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+const isMain =
+  process.argv[1] &&
+  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 
 if (isMain) {
   startServer().catch((err) => {
-    logger.error("Fatal error starting server", { error: err.message, stack: err.stack });
+    logger.error("Fatal error starting server", {
+      error: err.message,
+      stack: err.stack
+    });
     process.exit(1);
   });
 }

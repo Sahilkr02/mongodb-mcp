@@ -11,7 +11,15 @@ export const logger = winston.createLogger({
   defaultMeta: { service: "mongodb-memory-mcp" },
   transports: [
     new winston.transports.Console({
-      stderrLevels: ["error", "warn", "info", "debug", "http", "verbose", "silly"]
+      stderrLevels: [
+        "error",
+        "warn",
+        "info",
+        "debug",
+        "http",
+        "verbose",
+        "silly"
+      ]
     })
   ]
 });

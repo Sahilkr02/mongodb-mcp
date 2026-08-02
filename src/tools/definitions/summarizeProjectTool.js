@@ -6,7 +6,11 @@ export function registerSummarizeProjectTool(server, service) {
     "Generate a formatted markdown knowledge summary for a project",
     {
       projectId: z.string().describe("Project ID to summarize"),
-      types: z.array(z.string()).optional().default([]).describe("Optional array of memory types to include")
+      types: z
+        .array(z.string())
+        .optional()
+        .default([])
+        .describe("Optional array of memory types to include")
     },
     async ({ projectId, types }) => {
       const summary = await service.summarizeProject(projectId, types);

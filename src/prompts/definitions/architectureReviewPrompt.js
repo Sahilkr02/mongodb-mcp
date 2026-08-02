@@ -6,7 +6,10 @@ export function registerArchitectureReviewPrompt(server, service) {
     "Generate an architecture review prompt based on stored decisions and architecture memories",
     { projectId: z.string().describe("Project ID to evaluate") },
     async ({ projectId }) => {
-      const summary = await service.summarizeProject(projectId, ["decision", "architecture"]);
+      const summary = await service.summarizeProject(projectId, [
+        "decision",
+        "architecture"
+      ]);
       return {
         messages: [
           {

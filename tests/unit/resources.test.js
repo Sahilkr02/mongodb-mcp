@@ -93,7 +93,9 @@ describe("MCP Dynamic Resources Registry", () => {
     expect(projectData.projectId).toBe("res-proj");
     expect(projectData.summary.totalMemories).toBe(5);
 
-    const decisionsRes = await mockServer.resources["project-decisions"].handler(
+    const decisionsRes = await mockServer.resources[
+      "project-decisions"
+    ].handler(
       { href: "memory://decision/res-proj" },
       { projectId: "res-proj" }
     );

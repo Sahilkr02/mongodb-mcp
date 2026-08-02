@@ -91,42 +91,56 @@ describe("MCP Prompts Registry", () => {
     expect(mockServer.prompts["requirement-summary"]).toBeDefined();
 
     // Test architecture-review
-    const archRes = await mockServer.prompts["architecture-review"].handler({ projectId });
+    const archRes = await mockServer.prompts["architecture-review"].handler({
+      projectId
+    });
     expect(archRes.messages).toHaveLength(1);
     expect(archRes.messages[0].role).toBe("user");
     expect(archRes.messages[0].content.text).toContain("architecture review");
     expect(archRes.messages[0].content.text).toContain("Use ESM");
 
     // Test code-review
-    const codeRes = await mockServer.prompts["code-review"].handler({ projectId });
+    const codeRes = await mockServer.prompts["code-review"].handler({
+      projectId
+    });
     expect(codeRes.messages).toHaveLength(1);
     expect(codeRes.messages[0].role).toBe("user");
     expect(codeRes.messages[0].content.text).toContain("code review");
-    expect(codeRes.messages[0].content.text).toContain("Null Pointer Exception");
+    expect(codeRes.messages[0].content.text).toContain(
+      "Null Pointer Exception"
+    );
 
     // Test documentation-generator
-    const docRes = await mockServer.prompts["documentation-generator"].handler({ projectId });
+    const docRes = await mockServer.prompts["documentation-generator"].handler({
+      projectId
+    });
     expect(docRes.messages).toHaveLength(1);
     expect(docRes.messages[0].role).toBe("user");
     expect(docRes.messages[0].content.text).toContain("documentation");
     expect(docRes.messages[0].content.text).toContain("API Docs");
 
     // Test sprint-summary
-    const sprintRes = await mockServer.prompts["sprint-summary"].handler({ projectId });
+    const sprintRes = await mockServer.prompts["sprint-summary"].handler({
+      projectId
+    });
     expect(sprintRes.messages).toHaveLength(1);
     expect(sprintRes.messages[0].role).toBe("user");
     expect(sprintRes.messages[0].content.text).toContain("sprint summary");
     expect(sprintRes.messages[0].content.text).toContain("Data Encryption");
 
     // Test bug-analysis
-    const bugRes = await mockServer.prompts["bug-analysis"].handler({ projectId });
+    const bugRes = await mockServer.prompts["bug-analysis"].handler({
+      projectId
+    });
     expect(bugRes.messages).toHaveLength(1);
     expect(bugRes.messages[0].role).toBe("user");
     expect(bugRes.messages[0].content.text).toContain("bug analysis");
     expect(bugRes.messages[0].content.text).toContain("Null Pointer Exception");
 
     // Test requirement-summary
-    const reqRes = await mockServer.prompts["requirement-summary"].handler({ projectId });
+    const reqRes = await mockServer.prompts["requirement-summary"].handler({
+      projectId
+    });
     expect(reqRes.messages).toHaveLength(1);
     expect(reqRes.messages[0].role).toBe("user");
     expect(reqRes.messages[0].content.text).toContain("requirement summary");

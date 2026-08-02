@@ -49,7 +49,11 @@ describe("Server Integration Test", () => {
     expect(registeredTools).toContain("list_memories");
 
     // Resources & Prompts registration check
-    expect(serverInstance._registeredResources || serverInstance._resources).toBeDefined();
-    expect(serverInstance._registeredPrompts || serverInstance._prompts).toBeDefined();
+    expect(
+      serverInstance._registeredResources || serverInstance._resources
+    ).toBeDefined();
+    expect(
+      serverInstance._registeredPrompts || serverInstance._prompts
+    ).toBeDefined();
   });
 });

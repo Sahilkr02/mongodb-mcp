@@ -6,7 +6,10 @@ export function registerSearchByTagTool(server, service) {
     "Search memories matching specified tag(s)",
     {
       tags: z.array(z.string()).describe("List of tags to filter by"),
-      projectId: z.string().optional().describe("Scope search to specific project"),
+      projectId: z
+        .string()
+        .optional()
+        .describe("Scope search to specific project"),
       limit: z.number().optional().default(20).describe("Max items to return")
     },
     async ({ tags, projectId, limit }) => {
