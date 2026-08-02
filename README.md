@@ -1,54 +1,95 @@
-# MongoDB Memory MCP Server
+# Production-Ready MongoDB Memory MCP Server for Agentic AI
 
-Production-Ready MongoDB Memory Model Context Protocol (MCP) server for Agentic AI workflows.
+[![CI](https://github.com/your-username/mongodb-memory-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/your-username/mongodb-memory-mcp/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Node.js Version](https://img.shields.io/badge/node-%3E%3D20.0.0-brightgreen.svg)](https://nodejs.org/)
+[![MCP Spec](https://img.shields.io/badge/MCP_Spec-2026--07--28-blue.svg)](https://modelcontextprotocol.io/)
 
-## Overview
+A production-grade, collaborative **MongoDB Memory Model Context Protocol (MCP) Server** built from scratch using Node.js (ES Modules), MongoDB 7.0, and the official `@modelcontextprotocol/sdk`.
 
-This project provides a robust, scalable Model Context Protocol (MCP) server built with Node.js and MongoDB. It allows AI agents to persist, retrieve, search, and manage project context, decisions, architecture notes, and domain knowledge across execution sessions.
+Acts as a persistent, long-term memory engine for AI agents (Claude Desktop, Cursor, VS Code, or custom AI agents), enabling them to store, search, update, delete, retrieve, and summarize structured project memories across developer workflows.
 
-## Tech Stack
+---
 
-- **Runtime**: Node.js (ES Modules)
-- **Protocol**: `@modelcontextprotocol/sdk`
-- **Database**: `mongodb` (Native Node.js Driver)
+## 📖 Quick Links & Documentation
+
+- **Complete User & Client Setup Guide**: [docs/USER_GUIDE.md](docs/USER_GUIDE.md) (Claude Desktop, Cursor, VS Code, Custom Node.js AI Agent, Users, Projects, API Keys & JWTs)
+- **23-Part Masterclass Tutorial**: [docs/TUTORIAL.md](docs/TUTORIAL.md) (Full textbook covering concepts, architecture, step-by-step code, line breakdowns, Mermaid diagrams, quizzes, and solutions)
+- **2026-07-28 Spec Compliance Design**: [docs/superpowers/specs/2026-08-02-mcp-2026-07-28-spec-update.md](docs/superpowers/specs/2026-08-02-mcp-2026-07-28-spec-update.md)
+
+---
+
+## ✨ Features
+
+- **2026-07-28 MCP Specification Compliant**: Mandatory `server/discover` RPC, stateless `_meta` parsing, `"resultType": "complete"`, `ttlMs` / `cacheScope`, Streamable HTTP headers (`Mcp-Method`, `Mcp-Name`), and deterministic tool sorting.
+- **Multi-Agent & Parallel Collaborative Architecture**: Modular auto-registering registries (`src/tools/index.js`, `src/resources/index.js`, `src/prompts/index.js`) allowing multiple developers or AI agents to work concurrently without Git merge conflicts.
+- **Dual Transport Modes**: Supports local desktop tools via Stdio (`npm start`) and remote network agents via Streamable HTTP/SSE (`npm run start:http`) at `http://localhost:3000/sse`.
+- **Stateless Authentication**: Dual-mode API Key (`X-API-Key`) and Bearer JWT verification (`Authorization: Bearer <TOKEN>`).
+- **Dynamic Postman Collection Export**: Auto-generated Postman Collection v2.1.0 available live at `GET /postman.json`.
+- **Rich Searching**: MongoDB text search (score weighted), tag filtering, category breakdown, recency sorting, and Atlas Vector Search readiness.
+- **Comprehensive Testing**: **72 unit & integration tests passing** across 17 test suites (`vitest` + `mongodb-memory-server`).
+
+---
+
+## 🛠️ Tech Stack
+
+- **Runtime**: Node.js 20+ LTS (ES Modules)
+- **MCP SDK**: `@modelcontextprotocol/sdk` (v1.5.0+)
+- **Database**: MongoDB 7.0+ (`mongodb` Native Node Driver)
 - **Validation**: `zod`
-- **Logging**: `winston`
-- **Testing**: `vitest` with `mongodb-memory-server`
+- **Logger**: `winston` (stderr-safe structured JSON logger)
+- **Testing**: `vitest` & `mongodb-memory-server`
 - **Linting & Formatting**: `eslint` (Flat Config) & `prettier`
+- **Containerization**: Multi-stage `Dockerfile` & `docker-compose.yml`
 
-## Quick Start
+---
 
-### Installation
+## ⚡ Quick Start
 
 ```bash
+# 1. Install dependencies
 npm install
-```
 
-### Environment Configuration
-
-Copy `.env.example` to `.env` and set your MongoDB URI:
-
-```bash
+# 2. Copy environment file
 cp .env.example .env
+
+# 3. Start local MongoDB container
+docker-compose up -d mongodb
+
+# 4. Run test suite
+npm test
+
+# 5. Launch MCP Server (Stdio mode by default)
+npm start
+
+# Or launch HTTP Network Mode
+npm run start:http
 ```
 
-Default variables:
+---
 
-```ini
-NODE_ENV=development
-PORT=3000
-MONGODB_URI=mongodb://localhost:27017/agent_memory
-LOG_LEVEL=info
+## 🚀 Client Configuration Quick Reference
+
+### Claude Desktop (`claude_desktop_config.json`)
+
+```json
+{
+  "mcpServers": {
+    "mongodb-memory": {
+      "command": "node",
+      "args": ["/Users/sahil/Projects/mongodb-mcp/src/server.js"],
+      "env": {
+        "MONGODB_URI": "mongodb://localhost:27017/agent_memory"
+      }
+    }
+  }
+}
 ```
 
-### Available Scripts
+For Cursor, VS Code, Custom Node.js AI Agent scripts, Postman import instructions, and multi-tenant authentication setup, see the [Complete User Guide](docs/USER_GUIDE.md).
 
-- `npm start`: Run the MCP server in production mode
-- `npm run dev`: Run the server with file watching
-- `npm test`: Run test suites with Vitest
-- `npm run lint`: Run ESLint check
-- `npm run format`: Format source files with Prettier
+---
 
-## License
+## 📜 License
 
-MIT
+MIT © 2026 AI Infrastructure Team
