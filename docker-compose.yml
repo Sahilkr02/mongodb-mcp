@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: mongodb-memory-db
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_DATABASE: agent_memory
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mcp-server:
+    build: .
+    container_name: mongodb-memory-mcp
+    environment:
+      NODE_ENV: production
+      MONGODB_URI: mongodb://mongodb:27017/agent_memory
+      LOG_LEVEL: info
+    depends_on:
+      mongodb:
+        condition: service_healthy
+
+volumes:
+  mongo_data:
