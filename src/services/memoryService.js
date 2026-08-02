@@ -83,4 +83,26 @@ export class MemoryService {
       summaryText: `# Project Knowledge Summary: ${projectId}\n\n${markdown}`
     };
   }
+
+  async searchByTag(tags, options = {}) {
+    const tagArray = Array.isArray(tags) ? tags : [tags];
+    return await this.repo.findByTags(tagArray, options);
+  }
+
+  async searchByType(type, options = {}) {
+    const { items } = await this.repo.list({ type, ...options });
+    return items;
+  }
+
+  async recentMemories(projectId, limit = 10) {
+    return await this.repo.findRecent(projectId, limit);
+  }
+
+  async vectorSearchMemory(vector, options = {}) {
+    if (Array.isArray(vector)) {
+      return await this.repo.findRecent(options.projectId, options.limit || 10);
+    }
+    return await this.searchMemories(String(vector), options);
+  }
 }
+
