@@ -78,6 +78,6 @@ describe("Config & Error Utils", () => {
     const dbErr = new DatabaseError("Connection failed");
     expect(dbErr).toBeInstanceOf(AppError);
     expect(dbErr.statusCode).toBe(500);
-    expect(dbErr.code).toBe("DATABASE_ERROR");
+    expect(dbErr.code).toBe(-32603);
   });
 });
