@@ -1,7 +1,8 @@
+/* global fetch */
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { MongoMemoryServer } from "mongodb-memory-server";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { createServer } from "../../src/server.js";
+import { createServer, startServer } from "../../src/server.js";
 import { closeDatabase, getDatabase } from "../../src/database/index.js";
 
 describe("Server Integration Test", () => {
@@ -56,4 +57,36 @@ describe("Server Integration Test", () => {
       serverInstance._registeredPrompts || serverInstance._prompts
     ).toBeDefined();
   });
+
+  it("should start server in HTTP transport mode when TRANSPORT=http", async () => {
+    const { httpServer, app } = await startServer({
+      MONGODB_URI: mongod.getUri(),
+      LOG_LEVEL: "error",
+      TRANSPORT: "http",
+      PORT: 0,
+      ENABLE_AUTH: false
+    });
+    expect(app).toBeDefined();
+    expect(httpServer).toBeDefined();
+
+    const address = httpServer.address();
+    const res = await fetch(`http://localhost:${address.port}/health`);
+    const json = await res.json();
+    expect(res.status).toBe(200);
+    expect(json.status).toBe("ok");
+
+    await new Promise((resolve) => httpServer.close(resolve));
+  });
+
+  it("should start server in Stdio transport mode when TRANSPORT=stdio", async () => {
+    const { server: stdioServer, transport } = await startServer({
+      MONGODB_URI: mongod.getUri(),
+      LOG_LEVEL: "error",
+      TRANSPORT: "stdio"
+    });
+    expect(stdioServer).toBeDefined();
+    expect(transport).toBeDefined();
+    await stdioServer.close();
+  });
 });
+
