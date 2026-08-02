@@ -5,11 +5,12 @@ import { createAuthMiddleware } from "../middleware/authMiddleware.js";
 import { parseMcpMeta } from "../middleware/mcpMetaMiddleware.js";
 import { handleServerDiscover } from "../mcp/discoverHandler.js";
 import { HeaderMismatchError } from "../models/mcpSpecConstants.js";
+import { generatePostmanCollection } from "../utils/postmanGenerator.js";
 import { logger } from "../utils/logger.js";
 
 export function createHttpServer({
   mcpServer,
-  _service,
+  service,
   apiKey,
   jwtSecret,
   enableAuth = true
@@ -35,6 +36,25 @@ export function createHttpServer({
       service: "mongodb-memory-mcp",
       specVersion: "2026-07-28"
     });
+  });
+
+  // Dynamic Postman Collection export endpoint
+  app.get(["/postman.json", "/postman"], (req, res) => {
+    const protocol = req.protocol || "http";
+    const host = req.get("host") || "localhost:3000";
+    const baseUrl = `${protocol}://${host}`;
+
+    const collection = generatePostmanCollection({
+      baseUrl,
+      service
+    });
+
+    res.setHeader("Content-Type", "application/json");
+    res.setHeader(
+      "Content-Disposition",
+      'attachment; filename="mongodb-memory-mcp.postman_collection.json"'
+    );
+    res.json(collection);
   });
 
   // GET /sse endpoint establishing Server-Sent Events stream
@@ -110,4 +130,3 @@ export function createHttpServer({
 
   return app;
 }
-

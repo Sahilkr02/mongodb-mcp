@@ -1,3 +1,4 @@
+/* global fetch, TextDecoder */
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { MongoMemoryServer } from "mongodb-memory-server";
 import { connectDatabase, closeDatabase } from "../../src/database/index.js";

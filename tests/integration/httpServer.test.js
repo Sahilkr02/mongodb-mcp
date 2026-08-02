@@ -47,6 +47,16 @@ describe("HTTP/SSE Transport Server Integration Test", () => {
     expect(json.timestamp).toBeDefined();
   });
 
+  it("should generate dynamic Postman collection on GET /postman.json", async () => {
+    const address = serverInstance.address();
+    const res = await fetch(`http://localhost:${address.port}/postman.json`);
+    const json = await res.json();
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toContain("application/json");
+    expect(json.info.name).toBe("MongoDB Memory MCP Server API");
+    expect(json.item.length).toBe(4);
+  });
+
   it("should return 401 on /sse without authorization header", async () => {
     const address = serverInstance.address();
     const res = await fetch(`http://localhost:${address.port}/sse`);
