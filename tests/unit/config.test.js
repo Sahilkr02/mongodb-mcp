@@ -16,12 +16,44 @@ describe("Config & Error Utils", () => {
     expect(config.MONGODB_URI).toBe("mongodb://localhost:27017/test_db");
     expect(config.LOG_LEVEL).toBe("info");
     expect(config.NODE_ENV).toBe("test");
+    expect(config.TRANSPORT).toBe("stdio");
+    expect(config.PORT).toBe(3000);
+    expect(config.ENABLE_AUTH).toBe(false);
+    expect(config.API_KEY).toBe("mcp_secret_key_dev");
+    expect(config.JWT_SECRET).toBe("dev_secret_jwt_key_32_characters_min");
+  });
+
+  it("should parse custom HTTP transport and auth configuration", () => {
+    const config = loadConfig({
+      TRANSPORT: "http",
+      PORT: "4000",
+      ENABLE_AUTH: "true",
+      API_KEY: "custom_key",
+      JWT_SECRET: "custom_jwt_secret"
+    });
+    expect(config.TRANSPORT).toBe("http");
+    expect(config.PORT).toBe(4000);
+    expect(config.ENABLE_AUTH).toBe(true);
+    expect(config.API_KEY).toBe("custom_key");
+    expect(config.JWT_SECRET).toBe("custom_jwt_secret");
   });
 
   it("should throw error when invalid config is provided", () => {
     expect(() =>
       loadConfig({
         NODE_ENV: "invalid_env"
+      })
+    ).toThrow("Invalid environment configuration");
+
+    expect(() =>
+      loadConfig({
+        TRANSPORT: "invalid_transport"
+      })
+    ).toThrow("Invalid environment configuration");
+
+    expect(() =>
+      loadConfig({
+        PORT: "not_a_number"
       })
     ).toThrow("Invalid environment configuration");
   });
