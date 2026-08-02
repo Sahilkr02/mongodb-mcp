@@ -41,6 +41,7 @@ graph LR;
 ### 7. Best Practices
 
 - Define clear schemas for all tools.
+- Implement the mandatory `server/discover` RPC to expose server capabilities.
 - Use robust error handling to return meaningful JSON-RPC errors.
 - Design for stateless authentication when using HTTP/SSE.
 
@@ -581,7 +582,7 @@ Tools are how the LLM actively modifies or searches the knowledge graph. Zod ens
 server.setRequestHandler(CallToolRequestSchema, async (req) => {
   if (req.params.name === "add_memory") {
     // handle logic
-    return { content: [{ type: "text", text: "Added" }] };
+    return { content: [{ type: "text", text: "Added" }], resultType: "complete" };
   }
 });
 ```
@@ -607,6 +608,7 @@ graph LR;
 ### 7. Best Practices
 
 - Automatically infer TypeScript types from Zod schemas to ensure type safety.
+- Sort tools in deterministic alphabetical order to comply with the 2026-07-28 specification.
 
 ### 8. Interactive Quiz
 
@@ -648,7 +650,10 @@ server.setRequestHandler(ReadResourceRequestSchema, async (req) => {
     return {
       contents: [
         { uri: req.params.uri, mimeType: "application/json", text: "{}" }
-      ]
+      ],
+      resultType: "complete",
+      ttlMs: 300000,
+      cacheScope: "project"
     };
   }
 });
@@ -948,7 +953,8 @@ Prevents the server from crashing on unhandled promise rejections and gives the 
 try {
   // logic
 } catch (error) {
-  throw new McpError(ErrorCode.InternalError, error.message);
+  // Using renumbered error codes (e.g., -32020, -32021, -32022)
+  throw new McpError(-32020, error.message);
 }
 ```
 
@@ -975,8 +981,8 @@ graph TD;
 
 ### 8. Interactive Quiz
 
-**Q:** Which MCP Error code signifies a tool not found?
-_Answer:_ MethodNotFound.
+**Q:** What is the renumbered error code for Invalid Params?
+_Answer:_ `-32602`.
 
 ### 9. Practical Exercises
 
@@ -1004,8 +1010,10 @@ Exposing an MCP server over HTTP means anyone could connect. Dual authentication
 
 ```typescript
 import sanitize from "mongo-sanitize";
-// Dual Auth Middleware
+// Dual Auth Middleware with streamable HTTP headers
 app.use((req, res, next) => {
+  const mcpMethod = req.headers["mcp-method"];
+  const mcpName = req.headers["mcp-name"];
   const token = req.headers.authorization?.split(" ")[1];
   const apiKey = req.headers["x-api-key"];
   if (!verifyJwt(token) && !verifyApiKey(apiKey)) {
@@ -1040,6 +1048,7 @@ graph LR;
 
 - Use strict CORS policies, restricting origins to known clients.
 - Apply principle of least privilege to the MongoDB user role.
+- Validate streamable HTTP headers (`Mcp-Method`, `Mcp-Name`) for early request routing and security.
 
 ### 8. Interactive Quiz
 
@@ -1199,6 +1208,11 @@ Proper integration is essential. Networked setups allow multiple clients to shar
       "headers": {
         "Authorization": "Bearer YOUR_JWT_TOKEN",
         "x-api-key": "YOUR_API_KEY"
+      },
+      "_meta": {
+        "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+        "io.modelcontextprotocol/clientCapabilities": {},
+        "io.modelcontextprotocol/logLevel": "info"
       }
     }
   }
@@ -1243,7 +1257,7 @@ Set the connection string to `http://localhost:3000/sse` and attach an `Authoriz
 
 ### 11. Chapter Summary
 
-Network MCP integration enables seamless and secure connections from diverse clients by leveraging HTTP/SSE and robust header-based authentication.
+Network MCP integration enables seamless and secure connections from diverse clients by leveraging HTTP/SSE, robust header-based authentication, and stateless `_meta` protocol metadata parsing.
 
 ## Part 21 -- Production Best Practices & SOLID Principles
 
