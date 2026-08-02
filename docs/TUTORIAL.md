@@ -4,11 +4,11 @@
 
 ### 1. Concept Explanation
 
-The Model Context Protocol (MCP) is a standardized way for LLMs to interface with external tools, resources, and prompts using JSON-RPC. It bridges the gap between static language models and dynamic, real-world data and capabilities.
+The Model Context Protocol (MCP) is a standardized way for LLMs to interface with external tools, resources, and prompts using JSON-RPC. It bridges the gap between static language models and dynamic, real-world data and capabilities. It supports multiple transports, notably standard input/output (Stdio) for local execution and HTTP/SSE for remote, stateless communication.
 
 ### 2. Why It Matters
 
-MCP allows building standardized servers that any compatible client (like Claude Desktop) can connect to, offering a uniform experience instead of custom REST/GraphQL integrations.
+MCP allows building standardized servers that any compatible client (like Claude Desktop) can connect to, offering a uniform experience instead of custom REST/GraphQL integrations. Supporting HTTP/SSE allows deploying servers securely across networks rather than strictly on the user's local machine.
 
 ### 3. Step-by-Step Code
 
@@ -29,18 +29,20 @@ const server = new Server(
 
 ```mermaid
 graph LR;
-  Client[MCP Client] <-->|JSON-RPC via stdio| Server[MCP Server];
+  Client[MCP Client] <-->|JSON-RPC via Stdio or HTTP/SSE| Server[MCP Server];
 ```
 
 ### 6. Common Mistakes & Pitfalls
 
 - Confusing MCP Tools with traditional Function Calling mechanisms (MCP is higher-level).
 - Forgetting to specify capabilities in server initialization.
+- Assuming Stdio is the only transport; HTTP/SSE is essential for networked setups.
 
 ### 7. Best Practices
 
 - Define clear schemas for all tools.
 - Use robust error handling to return meaningful JSON-RPC errors.
+- Design for stateless authentication when using HTTP/SSE.
 
 ### 8. Interactive Quiz
 
@@ -63,7 +65,7 @@ console.log(server);
 
 ### 11. Chapter Summary
 
-MCP standardizes LLM access to external systems via JSON-RPC, providing Tools, Resources, and Prompts in a unified framework.
+MCP standardizes LLM access to external systems via JSON-RPC, providing Tools, Resources, and Prompts in a unified framework over transports like Stdio and HTTP/SSE.
 
 ## Part 2 -- Project Overview & System Architecture
 
@@ -988,60 +990,76 @@ Check if error is `MongoError`, and if so, return a generic "Database Error".
 
 Centralized error handling creates a resilient system that degrades gracefully.
 
-## Part 17 -- Security, Authorization, NoSQL Injection & Prompt Injection Defense
+## Part 17 -- Security: Stateless Authentication, Authorization & Injection Defense
 
 ### 1. Concept Explanation
 
-Securing the server against malicious payloads from compromised clients or prompt injections, specifically preventing NoSQL injection.
+Securing the server over HTTP/SSE requires stateless authentication (API Keys, JWTs), proper CORS configuration, and defense against NoSQL and prompt injections.
 
 ### 2. Why It Matters
 
-LLMs are susceptible to prompt injection; if an LLM is tricked into dropping the database, it's a catastrophic failure.
+Exposing an MCP server over HTTP means anyone could connect. Dual authentication ensures only authorized clients can access tools. Furthermore, sanitizing inputs protects against an LLM tricked into running destructive database commands.
 
 ### 3. Step-by-Step Code
 
 ```typescript
 import sanitize from "mongo-sanitize";
-const safeQuery = sanitize(req.params.query);
+// Dual Auth Middleware
+app.use((req, res, next) => {
+  const token = req.headers.authorization?.split(" ")[1];
+  const apiKey = req.headers["x-api-key"];
+  if (!verifyJwt(token) && !verifyApiKey(apiKey)) {
+    return res.status(401).send("Unauthorized");
+  }
+  next();
+});
+const safeQuery = sanitize(req.body.query);
 ```
 
 ### 4. Line-by-Line Breakdown
 
+- We intercept HTTP requests to check for JWTs or API keys.
+- If neither is valid, we reject the connection.
 - `mongo-sanitize` strips keys starting with `$` that might alter query behavior.
 
 ### 5. Mermaid Diagrams
 
 ```mermaid
 graph LR;
-  Input --> Sanitizer;
-  Sanitizer --> SafeQuery;
-  SafeQuery --> MongoDB;
+  Client -->|Auth Header| AuthMiddleware;
+  AuthMiddleware -->|Valid| Sanitizer;
+  Sanitizer -->|Safe Query| MongoDB;
 ```
 
 ### 6. Common Mistakes & Pitfalls
 
 - Trusting input straight from the LLM without sanitization.
+- Forgetting to configure CORS properly for HTTP/SSE clients.
 
 ### 7. Best Practices
 
+- Use strict CORS policies, restricting origins to known clients.
 - Apply principle of least privilege to the MongoDB user role.
 
 ### 8. Interactive Quiz
 
-**Q:** How does a NoSQL injection typically manifest in MongoDB?
-_Answer:_ Injecting query operators like `$ne` or `$where` in JSON inputs.
+**Q:** Why use dual authentication (API Key + JWT)?
+_Answer:_ It provides flexibility for both machine-to-machine integrations (API keys) and user-centric sessions (JWTs).
 
 ### 9. Practical Exercises
 
-- Configure a MongoDB read-only user for the MCP server.
+- Implement a basic CORS middleware that only allows `http://localhost:3000`.
 
 ### 10. Exercise Solutions
 
-Create a user in Atlas with the `read` role on the specific database.
+```typescript
+import cors from "cors";
+app.use(cors({ origin: "http://localhost:3000" }));
+```
 
 ### 11. Chapter Summary
 
-Defense-in-depth ensures that even manipulated LLMs cannot compromise the backend data.
+Robust security layers, spanning from network authentication to query sanitization, ensure the safety of your data when exposing MCP servers over HTTP/SSE.
 
 ## Part 18 -- Unit, Integration & End-to-End Testing
 
@@ -1161,24 +1179,27 @@ Exclude `node_modules`, `dist`, and `.env`.
 
 Containerization makes the MCP Server portable and deployment-ready.
 
-## Part 20 -- Client Integration (Claude Desktop, Cursor, VS Code)
+## Part 20 -- Client Integration & Network Configuration
 
 ### 1. Concept Explanation
 
-Configuring various client applications to launch and connect to the local MCP server via their specific configuration files.
+Configuring clients to connect to the MCP server. For local Stdio, clients spawn the process. For Network MCP via HTTP/SSE, clients connect to an endpoint (e.g., `http://localhost:3000/sse`) and pass Authorization headers.
 
 ### 2. Why It Matters
 
-An MCP server is useless without a client to interact with it.
+Proper integration is essential. Networked setups allow multiple clients to share the same knowledge graph securely over HTTP.
 
 ### 3. Step-by-Step Code
 
 ```json
 {
   "mcpServers": {
-    "mongo-memory": {
-      "command": "node",
-      "args": ["/absolute/path/to/dist/index.js"]
+    "mongo-memory-remote": {
+      "url": "http://localhost:3000/sse",
+      "headers": {
+        "Authorization": "Bearer YOUR_JWT_TOKEN",
+        "x-api-key": "YOUR_API_KEY"
+      }
     }
   }
 }
@@ -1186,41 +1207,43 @@ An MCP server is useless without a client to interact with it.
 
 ### 4. Line-by-Line Breakdown
 
-- Standard config block (used in `claude_desktop_config.json`).
-- Specifies the exact command to spawn the server process.
+- We define a remote MCP server using a URL instead of a command.
+- We supply the required dual authentication headers to pass the security middleware.
 
 ### 5. Mermaid Diagrams
 
 ```mermaid
 graph LR;
-  ClaudeApp -->|Spawns| NodeProcess;
-  NodeProcess -->|Connects| MongoDB;
+  ClientApp -->|HTTP GET /sse + Headers| SSE_Endpoint;
+  SSE_Endpoint -->|JSON-RPC via SSE| MCP_Server;
 ```
 
 ### 6. Common Mistakes & Pitfalls
 
-- Using relative paths in the configuration.
+- Forgetting to include the authentication headers, leading to 401 Unauthorized errors.
+- Misconfiguring the SSE endpoint URL in the client.
 
 ### 7. Best Practices
 
-- Always use absolute paths for the execution `args`.
+- Store API keys securely in client environment variables rather than hardcoding them in configuration files.
+- Ensure the server URL uses HTTPS in production environments.
 
 ### 8. Interactive Quiz
 
-**Q:** Where is the Claude Desktop config located on macOS?
-_Answer:_ `~/Library/Application Support/Claude/claude_desktop_config.json`.
+**Q:** How does a network client specify the server to connect to?
+_Answer:_ By providing a URL to the SSE endpoint rather than a local command.
 
 ### 9. Practical Exercises
 
-- Configure Cursor IDE to use the server.
+- Configure a generic HTTP MCP client to connect to your local server on port 3000.
 
 ### 10. Exercise Solutions
 
-Add the server path in Cursor's Settings -> MCP section.
+Set the connection string to `http://localhost:3000/sse` and attach an `Authorization` header.
 
 ### 11. Chapter Summary
 
-Seamless client integration brings the server's capabilities directly to the user's workspace.
+Network MCP integration enables seamless and secure connections from diverse clients by leveraging HTTP/SSE and robust header-based authentication.
 
 ## Part 21 -- Production Best Practices & SOLID Principles
 
