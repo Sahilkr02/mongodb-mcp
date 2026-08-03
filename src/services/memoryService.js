@@ -47,10 +47,18 @@ export class MemoryService {
   }
 
   async searchMemories(query, options = {}) {
-    if (!query || query.trim() === "") {
-      return await this.repo.findRecent(options.projectId, options.limit);
+    let searchStr = query;
+    let opts = options;
+
+    if (typeof query === "object" && query !== null) {
+      searchStr = query.query || "";
+      opts = query;
     }
-    return await this.repo.searchFullText(query, options);
+
+    if (!searchStr || typeof searchStr !== "string" || searchStr.trim() === "") {
+      return await this.repo.findRecent(opts.projectId, opts.limit);
+    }
+    return await this.repo.searchFullText(searchStr, opts);
   }
 
   async getProjectContext(projectId) {
