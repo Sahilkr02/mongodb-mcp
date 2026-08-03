@@ -593,12 +593,33 @@ docker-compose logs -f mcp-server
 **Cause**: The HTTP request header `Mcp-Method` does not match the JSON-RPC body `"method"`.  
 **Fix**: Ensure your HTTP POST header `Mcp-Method` matches the body method (e.g. `Mcp-Method: tools/call` when `"method": "tools/call"`).
 
-### Q2: 401 Unauthorized Error
+### Q2: `failed to connect (session ID: ): session not found` in Antigravity / Gemini CLI
+
+**Cause**: The client plugin loader is configured to use legacy SSE transport (`"type": "sse"`, `"url": "http://localhost:3000/sse"`), but the server implements the **2026-07-28 Streamable HTTP Transport** specification over `POST /messages`.  
+**Fix**: Update your client configuration to point directly to `/messages` using Streamable HTTP:
+
+```json
+{
+  "mcpServers": {
+    "mongodb-memory": {
+      "url": "http://localhost:3000/messages",
+      "type": "streamable-http",
+      "headers": {
+        "X-API-Key": "mcp-memory-api-key"
+      }
+    }
+  }
+}
+```
+
+*Note: Alternatively, omit the `"type"` field completely so Antigravity defaults to direct Streamable HTTP.*
+
+### Q3: 401 Unauthorized Error
 
 **Cause**: Missing or invalid authentication credentials in HTTP mode.  
 **Fix**: Provide `X-API-Key: <YOUR_API_KEY>` or `Authorization: Bearer <TOKEN>` matching `.env`.
 
-### Q3: Server Stderr Logging Warning
+### Q4: Server Stderr Logging Warning
 
 **Cause**: Standard stdout output breaks JSON-RPC communication in Stdio mode.  
 **Fix**: All Winston logs are routed strictly to `stderr` to protect Stdio protocol streams.
