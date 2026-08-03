@@ -27,9 +27,13 @@ describe("MCP Spec Constants & Error Codes", () => {
     expect(specErr.message).toBe("Generic spec error");
     expect(specErr.code).toBe(-32600);
 
-    const headerErr = new HeaderMismatchError("Mcp-Method header 'tools/call' does not match body 'tools/list'");
+    const headerErr = new HeaderMismatchError(
+      "Mcp-Method header 'tools/call' does not match body 'tools/list'"
+    );
     expect(headerErr.code).toBe(-32020);
-    expect(headerErr.message).toBe("Mcp-Method header 'tools/call' does not match body 'tools/list'");
+    expect(headerErr.message).toBe(
+      "Mcp-Method header 'tools/call' does not match body 'tools/list'"
+    );
 
     const versionErr = new UnsupportedProtocolVersionError("2020-01-01");
     expect(versionErr.code).toBe(-32022);

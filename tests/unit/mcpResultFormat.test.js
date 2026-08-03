@@ -2,9 +2,18 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { MongoMemoryServer } from "mongodb-memory-server";
 import { connectDatabase, closeDatabase } from "../../src/database/index.js";
 import { MemoryService } from "../../src/services/memoryService.js";
-import { registerTools, getDeterministicToolsList } from "../../src/tools/index.js";
-import { registerResources, getDeterministicResourcesList } from "../../src/resources/index.js";
-import { registerPrompts, getDeterministicPromptsList } from "../../src/prompts/index.js";
+import {
+  registerTools,
+  getDeterministicToolsList
+} from "../../src/tools/index.js";
+import {
+  registerResources,
+  getDeterministicResourcesList
+} from "../../src/resources/index.js";
+import {
+  registerPrompts,
+  getDeterministicPromptsList
+} from "../../src/prompts/index.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 
 describe("2026-07-28 Result Format & Deterministic Lists", () => {

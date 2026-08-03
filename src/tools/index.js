@@ -40,7 +40,11 @@ export function getDeterministicToolsList(server) {
       return {
         name: toolObj.name || t.name,
         description: toolObj.description || t.description,
-        inputSchema: toolObj.inputSchema || toolObj.parameters || t.inputSchema || t.parameters
+        inputSchema:
+          toolObj.inputSchema ||
+          toolObj.parameters ||
+          t.inputSchema ||
+          t.parameters
       };
     })
     .sort((a, b) => (a.name || "").localeCompare(b.name || ""));
@@ -52,4 +56,3 @@ export function getDeterministicToolsList(server) {
     tools
   };
 }
-

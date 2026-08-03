@@ -21,7 +21,11 @@ export function getDeterministicResourcesList(server) {
       const resObj = r.resource || r;
       return {
         name: resObj.name || r.name,
-        uri: resObj.uri || r.uri || resObj.template?.uriTemplate || r.template?.uriTemplate,
+        uri:
+          resObj.uri ||
+          r.uri ||
+          resObj.template?.uriTemplate ||
+          r.template?.uriTemplate,
         description: resObj.description || r.description,
         mimeType: resObj.mimeType || r.mimeType
       };
@@ -35,4 +39,3 @@ export function getDeterministicResourcesList(server) {
     resources
   };
 }
-

@@ -1,7 +1,11 @@
 import { MCP_ERROR_CODES } from "../models/mcpSpecConstants.js";
 
 export class AppError extends Error {
-  constructor(message, statusCode = 500, code = MCP_ERROR_CODES.INTERNAL_ERROR) {
+  constructor(
+    message,
+    statusCode = 500,
+    code = MCP_ERROR_CODES.INTERNAL_ERROR
+  ) {
     super(message);
     this.name = this.constructor.name;
     this.statusCode = statusCode;

@@ -26,7 +26,11 @@ describe("Management Repositories", () => {
 
   describe("ProjectRepository", () => {
     it("should create and fetch a project", async () => {
-      const proj = await projRepo.create({ projectId: "p-1", name: "Project One", description: "Desc 1" });
+      const proj = await projRepo.create({
+        projectId: "p-1",
+        name: "Project One",
+        description: "Desc 1"
+      });
       expect(proj.projectId).toBe("p-1");
       expect(proj.status).toBe("active");
       expect(proj.createdAt).toBeDefined();

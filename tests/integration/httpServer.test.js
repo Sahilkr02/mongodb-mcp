@@ -10,7 +10,8 @@ describe("HTTP/SSE Transport Server Integration Test", () => {
   let mongod;
   let serverInstance;
   const apiKey = process.env.API_KEY || "test_api_key_secret_123";
-  const jwtSecret = process.env.JWT_SECRET || "test_jwt_secret_32_characters_long";
+  const jwtSecret =
+    process.env.JWT_SECRET || "test_jwt_secret_32_characters_long";
 
   beforeAll(async () => {
     mongod = await MongoMemoryServer.create();

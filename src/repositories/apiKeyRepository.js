@@ -37,6 +37,8 @@ export class ApiKeyRepository {
   }
 
   async listByDeveloperId(developerId) {
-    return await this.collection.find({ developerId, isRevoked: false }).toArray();
+    return await this.collection
+      .find({ developerId, isRevoked: false })
+      .toArray();
   }
 }

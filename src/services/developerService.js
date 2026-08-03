@@ -22,9 +22,13 @@ export class DeveloperService {
 
   async createProject(input) {
     const validated = createProjectSchema.parse(input);
-    const existing = await this.projectRepo.findByProjectId(validated.projectId);
+    const existing = await this.projectRepo.findByProjectId(
+      validated.projectId
+    );
     if (existing) {
-      throw new ValidationError(`Project with ID '${validated.projectId}' already exists`);
+      throw new ValidationError(
+        `Project with ID '${validated.projectId}' already exists`
+      );
     }
     return await this.projectRepo.create(validated);
   }
@@ -43,7 +47,9 @@ export class DeveloperService {
     const validated = createDeveloperSchema.parse(input);
     const existing = await this.developerRepo.findByEmail(validated.email);
     if (existing) {
-      throw new ValidationError(`Developer with email '${validated.email}' already exists`);
+      throw new ValidationError(
+        `Developer with email '${validated.email}' already exists`
+      );
     }
     const developerId = `dev_${crypto.randomBytes(8).toString("hex")}`;
     return await this.developerRepo.create({ developerId, ...validated });
@@ -51,8 +57,11 @@ export class DeveloperService {
 
   async generateProjectApiKey(input) {
     const validated = generateApiKeySchema.parse(input);
-    const developer = await this.developerRepo.findByDeveloperId(validated.developerId);
-    if (!developer) throw new NotFoundError(`Developer '${validated.developerId}' not found`);
+    const developer = await this.developerRepo.findByDeveloperId(
+      validated.developerId
+    );
+    if (!developer)
+      throw new NotFoundError(`Developer '${validated.developerId}' not found`);
 
     const keyId = `key_${crypto.randomBytes(8).toString("hex")}`;
     const rawKey = `mcp_key_proj_${validated.projectId}_${crypto.randomBytes(24).toString("hex")}`;
@@ -76,9 +85,15 @@ export class DeveloperService {
     };
   }
 
-  async generateProjectJwtToken({ developerId, projectId, role = "developer", expiresIn = "30d" }) {
+  async generateProjectJwtToken({
+    developerId,
+    projectId,
+    role = "developer",
+    expiresIn = "30d"
+  }) {
     const developer = await this.developerRepo.findByDeveloperId(developerId);
-    if (!developer) throw new NotFoundError(`Developer '${developerId}' not found`);
+    if (!developer)
+      throw new NotFoundError(`Developer '${developerId}' not found`);
 
     const payload = {
       developerId,
@@ -93,13 +108,17 @@ export class DeveloperService {
 
   async revokeApiKey(keyId) {
     const success = await this.apiKeyRepo.revokeKey(keyId);
-    if (!success) throw new NotFoundError(`API key '${keyId}' not found or already revoked`);
+    if (!success)
+      throw new NotFoundError(
+        `API key '${keyId}' not found or already revoked`
+      );
     return { success: true, message: "API key revoked successfully", keyId };
   }
 
   async getDeveloperProfile(developerId) {
     const developer = await this.developerRepo.findByDeveloperId(developerId);
-    if (!developer) throw new NotFoundError(`Developer '${developerId}' not found`);
+    if (!developer)
+      throw new NotFoundError(`Developer '${developerId}' not found`);
     const activeKeys = await this.apiKeyRepo.listByDeveloperId(developerId);
     return { developer, activeKeys };
   }

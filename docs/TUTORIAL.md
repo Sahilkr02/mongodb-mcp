@@ -582,7 +582,10 @@ Tools are how the LLM actively modifies or searches the knowledge graph. Zod ens
 server.setRequestHandler(CallToolRequestSchema, async (req) => {
   if (req.params.name === "add_memory") {
     // handle logic
-    return { content: [{ type: "text", text: "Added" }], resultType: "complete" };
+    return {
+      content: [{ type: "text", text: "Added" }],
+      resultType: "complete"
+    };
   }
 });
 ```

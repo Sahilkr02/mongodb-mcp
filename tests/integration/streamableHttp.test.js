@@ -27,15 +27,23 @@ describe("Streamable HTTP Headers & server/discover RPC", () => {
 
   it("should reject POST request if Mcp-Method header does not match RPC body method", async () => {
     const address = serverInstance.address();
-    const res = await fetch(`http://localhost:${address.port}/messages?sessionId=test`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Mcp-Method": "tools/call",
-        "Mcp-Name": "create_memory"
-      },
-      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list", params: {} })
-    });
+    const res = await fetch(
+      `http://localhost:${address.port}/messages?sessionId=test`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Mcp-Method": "tools/call",
+          "Mcp-Name": "create_memory"
+        },
+        body: JSON.stringify({
+          jsonrpc: "2.0",
+          id: 1,
+          method: "tools/list",
+          params: {}
+        })
+      }
+    );
     const json = await res.json();
     expect(res.status).toBe(400);
     expect(json.error.code).toBe(-32020); // HeaderMismatch
@@ -43,15 +51,23 @@ describe("Streamable HTTP Headers & server/discover RPC", () => {
 
   it("should handle mandatory server/discover RPC", async () => {
     const address = serverInstance.address();
-    const res = await fetch(`http://localhost:${address.port}/messages?sessionId=test`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Mcp-Method": "server/discover",
-        "Mcp-Name": "mongodb-memory-mcp"
-      },
-      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "server/discover", params: {} })
-    });
+    const res = await fetch(
+      `http://localhost:${address.port}/messages?sessionId=test`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Mcp-Method": "server/discover",
+          "Mcp-Name": "mongodb-memory-mcp"
+        },
+        body: JSON.stringify({
+          jsonrpc: "2.0",
+          id: 1,
+          method: "server/discover",
+          params: {}
+        })
+      }
+    );
     const json = await res.json();
     expect(res.status).toBe(200);
     expect(json.result.resultType).toBe("complete");
@@ -60,15 +76,23 @@ describe("Streamable HTTP Headers & server/discover RPC", () => {
 
   it("should handle subscriptions/listen stream", async () => {
     const address = serverInstance.address();
-    const res = await fetch(`http://localhost:${address.port}/messages?sessionId=test`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Mcp-Method": "subscriptions/listen",
-        "Mcp-Name": "mongodb-memory-mcp"
-      },
-      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "subscriptions/listen", params: {} })
-    });
+    const res = await fetch(
+      `http://localhost:${address.port}/messages?sessionId=test`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Mcp-Method": "subscriptions/listen",
+          "Mcp-Name": "mongodb-memory-mcp"
+        },
+        body: JSON.stringify({
+          jsonrpc: "2.0",
+          id: 1,
+          method: "subscriptions/listen",
+          params: {}
+        })
+      }
+    );
     expect(res.status).toBe(200);
     expect(res.headers.get("content-type")).toContain("text/event-stream");
     const reader = res.body.getReader();

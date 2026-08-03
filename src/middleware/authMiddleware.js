@@ -16,7 +16,8 @@ export function createAuthMiddleware({
     const authHeader = req.headers["authorization"] || "";
     const customApiKey = req.headers["x-api-key"] || "";
     const extractedKey =
-      customApiKey || (authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "");
+      customApiKey ||
+      (authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "");
 
     // 1. Check Master Admin API Key
     if (extractedKey && extractedKey === apiKey) {

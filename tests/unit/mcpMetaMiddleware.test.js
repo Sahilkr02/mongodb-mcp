@@ -24,7 +24,9 @@ describe("mcpMetaMiddleware", () => {
         params: {
           _meta: {
             "io.modelcontextprotocol/protocolVersion": "2026-07-28",
-            "io.modelcontextprotocol/clientCapabilities": { roots: { listChanged: true } },
+            "io.modelcontextprotocol/clientCapabilities": {
+              roots: { listChanged: true }
+            },
             "io.modelcontextprotocol/logLevel": "debug"
           }
         }

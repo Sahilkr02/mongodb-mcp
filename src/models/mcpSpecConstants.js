@@ -29,6 +29,9 @@ export class HeaderMismatchError extends McpSpecError {
 
 export class UnsupportedProtocolVersionError extends McpSpecError {
   constructor(version) {
-    super(`Unsupported protocol version: ${version}`, MCP_ERROR_CODES.UNSUPPORTED_PROTOCOL_VERSION);
+    super(
+      `Unsupported protocol version: ${version}`,
+      MCP_ERROR_CODES.UNSUPPORTED_PROTOCOL_VERSION
+    );
   }
 }

@@ -1,6 +1,6 @@
 # MongoDB Memory MCP Server — Complete User & Integration Guide
 
-Welcome to the definitive guide for setting up, connecting, and operating the **Production-Ready MongoDB Memory Model Context Protocol (MCP) Server**. 
+Welcome to the definitive guide for setting up, connecting, and operating the **Production-Ready MongoDB Memory Model Context Protocol (MCP) Server**.
 
 This guide covers everything you need to know: configuring clients (Claude Desktop, Cursor, VS Code, or custom AI Agents), managing multi-tenant users and projects, authenticating via API Keys/JWTs, importing Postman collections, and deploying in production using Docker.
 
@@ -81,6 +81,7 @@ graph TD
 ## 2. Prerequisites & Quickstart
 
 ### Requirements
+
 - **Node.js**: v20.0.0 or higher
 - **MongoDB**: v7.0 or higher running locally (port `27017`) or a MongoDB Atlas URI.
 - **Git** & **npm**
@@ -153,9 +154,7 @@ JWT_SECRET=super_secret_jwt_signing_key_32_chars_minimum
   "mcpServers": {
     "mongodb-memory": {
       "command": "node",
-      "args": [
-        "/Users/sahil/Projects/mongodb-mcp/src/server.js"
-      ],
+      "args": ["/Users/sahil/Projects/mongodb-mcp/src/server.js"],
       "env": {
         "MONGODB_URI": "mongodb://localhost:27017/agent_memory",
         "LOG_LEVEL": "info"
@@ -185,9 +184,7 @@ Alternatively, add it to your project's `.cursor/mcp.json`:
   "mcpServers": {
     "mongodb-memory": {
       "command": "node",
-      "args": [
-        "/Users/sahil/Projects/mongodb-mcp/src/server.js"
-      ],
+      "args": ["/Users/sahil/Projects/mongodb-mcp/src/server.js"],
       "env": {
         "MONGODB_URI": "mongodb://localhost:27017/agent_memory"
       }
@@ -266,7 +263,9 @@ runAgent();
 Administrators can manage projects, register developers at runtime, and issue project-bound API keys/JWT tokens via Master Admin REST APIs (`X-Admin-API-Key: <API_KEY>`).
 
 ### 1. Create Project (`POST /api/projects/create`)
+
 Creates a new project profile stored in the `projects` MongoDB collection:
+
 ```http
 POST /api/projects/create HTTP/1.1
 Host: localhost:3000
@@ -282,7 +281,9 @@ Content-Type: application/json
 ```
 
 ### 2. List Projects (`GET /api/projects`)
+
 Returns all active projects:
+
 ```http
 GET /api/projects HTTP/1.1
 Host: localhost:3000
@@ -290,7 +291,9 @@ X-Admin-API-Key: mcp_secret_key_prod_9921
 ```
 
 ### 3. Register Developer (`POST /api/developers/register`)
+
 Registers a new developer account stored in `developers` MongoDB collection:
+
 ```http
 POST /api/developers/register HTTP/1.1
 Host: localhost:3000
@@ -306,7 +309,9 @@ Content-Type: application/json
 ```
 
 ### 4. Generate Project-Bound API Key (`POST /api/keys/generate`)
+
 Generates a cryptographically secure 64-character API key bound strictly to a `projectId`:
+
 ```http
 POST /api/keys/generate HTTP/1.1
 Host: localhost:3000
@@ -321,7 +326,9 @@ Content-Type: application/json
 ```
 
 ### 5. Generate Project JWT Token (`POST /api/tokens/generate`)
+
 Generates a signed JWT token bound to a developer and project ID:
+
 ```http
 POST /api/tokens/generate HTTP/1.1
 Host: localhost:3000
@@ -337,7 +344,9 @@ Content-Type: application/json
 ```
 
 ### 6. Revoke API Key (`POST /api/keys/revoke`)
+
 Instantly revokes an API key:
+
 ```http
 POST /api/keys/revoke HTTP/1.1
 Host: localhost:3000
@@ -354,24 +363,26 @@ Content-Type: application/json
 ## 6. User, Project & Memory Management Workflow
 
 ### Memory Categories (`type`)
+
 All memories belong to a specific `projectId` and fall into one of 8 standardized types:
 
-| Category | Description | Example Usage |
-| :--- | :--- | :--- |
-| `decision` | Architectural or technical decisions | "Use RSA256 JWT tokens for auth" |
-| `bug` | Recorded bugs, root causes & fixes | "Mongo connection pool exhausted" |
-| `requirement` | Software features or specs | "Users must verify email on signup" |
-| `note` | General developer or agent notes | "Database index updated on Sunday" |
-| `architecture` | System design & diagrams | "Microservices topology layout" |
-| `documentation` | API documentation & setup guides | "API Endpoints reference list" |
-| `prompt` | Reusable AI prompt instructions | "Code review prompt template" |
-| `api` | API contracts & schemas | "User Profile OpenAPI JSON schema" |
+| Category        | Description                          | Example Usage                       |
+| :-------------- | :----------------------------------- | :---------------------------------- |
+| `decision`      | Architectural or technical decisions | "Use RSA256 JWT tokens for auth"    |
+| `bug`           | Recorded bugs, root causes & fixes   | "Mongo connection pool exhausted"   |
+| `requirement`   | Software features or specs           | "Users must verify email on signup" |
+| `note`          | General developer or agent notes     | "Database index updated on Sunday"  |
+| `architecture`  | System design & diagrams             | "Microservices topology layout"     |
+| `documentation` | API documentation & setup guides     | "API Endpoints reference list"      |
+| `prompt`        | Reusable AI prompt instructions      | "Code review prompt template"       |
+| `api`           | API contracts & schemas              | "User Profile OpenAPI JSON schema"  |
 
 ---
 
 ### Creating Memories (Tools & Shortcuts)
 
 #### General Tool: `create_memory`
+
 ```json
 {
   "projectId": "billing-app",
@@ -384,6 +395,7 @@ All memories belong to a specific `projectId` and fall into one of 8 standardize
 ```
 
 #### Shortcut Tools
+
 - `add_note`: Shortcut for logging notes (`projectId`, `title`, `content`, `tags`)
 - `add_bug`: Shortcut for logging bugs (`projectId`, `title`, `content`, `tags`)
 - `add_decision`: Shortcut for logging architectural decisions (`projectId`, `title`, `content`, `tags`)
@@ -393,7 +405,9 @@ All memories belong to a specific `projectId` and fall into one of 8 standardize
 ### Searching & Retrieving Memories
 
 #### 1. Full-Text Search (`search_memory`)
+
 Searches titles, contents, and tags using MongoDB text score weighting (`title`: 10, `tags`: 5, `content`: 1):
+
 ```json
 {
   "query": "Stripe Webhooks",
@@ -403,7 +417,9 @@ Searches titles, contents, and tags using MongoDB text score weighting (`title`:
 ```
 
 #### 2. Tag Search (`search_by_tag`)
+
 Finds all memories matching one or more tags:
+
 ```json
 {
   "tags": ["stripe", "security"],
@@ -412,7 +428,9 @@ Finds all memories matching one or more tags:
 ```
 
 #### 3. Recency Search (`recent_memories`)
+
 Returns the most recent memories for a project:
+
 ```json
 {
   "projectId": "billing-app",
@@ -421,6 +439,7 @@ Returns the most recent memories for a project:
 ```
 
 #### 4. Semantic Vector Search (`vector_search_memory`)
+
 Performs cosine vector similarity search on embeddings when configured with MongoDB Atlas Vector Search.
 
 ---
@@ -456,6 +475,7 @@ Agents can invoke prompt templates dynamically:
 When running in HTTP network mode (`TRANSPORT=http`), the server enforces stateless authentication.
 
 ### Option A: Static API Key Authentication
+
 Pass your configured `API_KEY` via `X-API-Key` or `Authorization: Bearer <API_KEY>` header:
 
 ```http
@@ -465,6 +485,7 @@ X-API-Key: mcp_secret_key_prod_9921
 ```
 
 ### Option B: Stateless JWT Authentication
+
 Generate a signed JWT token containing user and tenant claims:
 
 ```js
@@ -485,6 +506,7 @@ console.log("Bearer Token:", token);
 ```
 
 Pass the token in requests:
+
 ```http
 POST /messages HTTP/1.1
 Host: localhost:3000
@@ -515,6 +537,7 @@ npm run start:http
 ```
 
 Output:
+
 ```
 {"level":"info","message":"MongoDB Memory MCP Server listening on http://localhost:3000/sse (Auth: true)"}
 ```
@@ -529,6 +552,7 @@ curl -o mcp_collection.json http://localhost:3000/postman.json
 ```
 
 #### Importing into Postman
+
 1. Open **Postman** -> Click **Import**.
 2. Drag and drop `mcp_collection.json`.
 3. The collection is pre-configured with:
@@ -549,11 +573,13 @@ docker-compose up -d --build
 ```
 
 Verify running containers:
+
 ```bash
 docker-compose ps
 ```
 
 Logs & Health Check:
+
 ```bash
 docker-compose logs -f mcp-server
 ```
@@ -563,19 +589,23 @@ docker-compose logs -f mcp-server
 ## 10. Troubleshooting & FAQs
 
 ### Q1: `HeaderMismatchError (-32020)`
+
 **Cause**: The HTTP request header `Mcp-Method` does not match the JSON-RPC body `"method"`.  
 **Fix**: Ensure your HTTP POST header `Mcp-Method` matches the body method (e.g. `Mcp-Method: tools/call` when `"method": "tools/call"`).
 
 ### Q2: 401 Unauthorized Error
+
 **Cause**: Missing or invalid authentication credentials in HTTP mode.  
 **Fix**: Provide `X-API-Key: <YOUR_API_KEY>` or `Authorization: Bearer <TOKEN>` matching `.env`.
 
 ### Q3: Server Stderr Logging Warning
+
 **Cause**: Standard stdout output breaks JSON-RPC communication in Stdio mode.  
 **Fix**: All Winston logs are routed strictly to `stderr` to protect Stdio protocol streams.
 
 ---
 
 ### Need Help?
+
 - Documentation: [docs/TUTORIAL.md](file:///Users/sahil/Projects/mongodb-mcp/docs/TUTORIAL.md)
 - Specs: [2026-08-02-developer-onboarding-api-design.md](file:///Users/sahil/Projects/mongodb-mcp/docs/superpowers/specs/2026-08-02-developer-onboarding-api-design.md)

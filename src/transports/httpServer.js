@@ -6,6 +6,7 @@ import { parseMcpMeta } from "../middleware/mcpMetaMiddleware.js";
 import { handleServerDiscover } from "../mcp/discoverHandler.js";
 import { HeaderMismatchError } from "../models/mcpSpecConstants.js";
 import { generatePostmanCollection } from "../utils/postmanGenerator.js";
+import { DeveloperService } from "../services/developerService.js";
 import { logger } from "../utils/logger.js";
 
 export function createHttpServer({
@@ -13,7 +14,8 @@ export function createHttpServer({
   service,
   apiKey,
   jwtSecret,
-  enableAuth = true
+  enableAuth = true,
+  devService = new DeveloperService()
 }) {
   const app = express();
   app.use(cors());
@@ -24,6 +26,24 @@ export function createHttpServer({
     jwtSecret,
     enabled: enableAuth
   });
+
+  // Master Admin Auth Middleware for Management REST APIs
+  const adminAuthMiddleware = (req, res, next) => {
+    if (!enableAuth) return next();
+    const adminKey =
+      req.headers["x-admin-api-key"] || req.headers["x-api-key"] || "";
+    const authHeader = req.headers["authorization"] || "";
+    const extracted =
+      adminKey || (authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "");
+
+    if (extracted !== apiKey) {
+      return res.status(401).json({
+        error: "Unauthorized",
+        message: "Invalid or missing Master Admin API Key"
+      });
+    }
+    next();
+  };
 
   // Map of active SSE sessions
   const sseTransports = new Map();
@@ -55,6 +75,81 @@ export function createHttpServer({
       'attachment; filename="mongodb-memory-mcp.postman_collection.json"'
     );
     res.json(collection);
+  });
+
+  // ----------------------------------------------------
+  // Project & Developer Management REST APIs
+  // ----------------------------------------------------
+  app.post("/api/projects/create", adminAuthMiddleware, async (req, res) => {
+    try {
+      const proj = await devService.createProject(req.body);
+      res.status(201).json(proj);
+    } catch (err) {
+      res.status(err.statusCode || 400).json({ error: err.message });
+    }
+  });
+
+  app.get("/api/projects", adminAuthMiddleware, async (req, res) => {
+    const list = await devService.listProjects(req.query);
+    res.json(list);
+  });
+
+  app.get("/api/projects/:id", adminAuthMiddleware, async (req, res) => {
+    try {
+      const proj = await devService.getProject(req.params.id);
+      res.json(proj);
+    } catch (err) {
+      res.status(err.statusCode || 404).json({ error: err.message });
+    }
+  });
+
+  app.post(
+    "/api/developers/register",
+    adminAuthMiddleware,
+    async (req, res) => {
+      try {
+        const dev = await devService.registerDeveloper(req.body);
+        res.status(201).json(dev);
+      } catch (err) {
+        res.status(err.statusCode || 400).json({ error: err.message });
+      }
+    }
+  );
+
+  app.post("/api/keys/generate", adminAuthMiddleware, async (req, res) => {
+    try {
+      const key = await devService.generateProjectApiKey(req.body);
+      res.status(201).json(key);
+    } catch (err) {
+      res.status(err.statusCode || 400).json({ error: err.message });
+    }
+  });
+
+  app.post("/api/tokens/generate", adminAuthMiddleware, async (req, res) => {
+    try {
+      const token = await devService.generateProjectJwtToken(req.body);
+      res.status(201).json(token);
+    } catch (err) {
+      res.status(err.statusCode || 400).json({ error: err.message });
+    }
+  });
+
+  app.post("/api/keys/revoke", adminAuthMiddleware, async (req, res) => {
+    try {
+      const result = await devService.revokeApiKey(req.body.keyId);
+      res.json(result);
+    } catch (err) {
+      res.status(err.statusCode || 400).json({ error: err.message });
+    }
+  });
+
+  app.get("/api/developers/:id", adminAuthMiddleware, async (req, res) => {
+    try {
+      const profile = await devService.getDeveloperProfile(req.params.id);
+      res.json(profile);
+    } catch (err) {
+      res.status(err.statusCode || 404).json({ error: err.message });
+    }
   });
 
   // GET /sse endpoint establishing Server-Sent Events stream
