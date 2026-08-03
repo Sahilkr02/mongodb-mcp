@@ -190,7 +190,7 @@ export function createHttpServer({
 
     // If an active SSE session transport exists, delegate to SDK transport handler
     if (transport) {
-      await transport.handlePostMessage(req, res);
+      await transport.handlePostMessage(req, res, req.body);
       return;
     }
 
