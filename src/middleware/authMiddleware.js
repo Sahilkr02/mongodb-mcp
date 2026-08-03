@@ -38,7 +38,7 @@ export function createAuthMiddleware({
           };
           return next();
         }
-      } catch (_err) {
+      } catch {
         // Fallthrough to JWT check if DB lookup fails or uninitialized
       }
     }

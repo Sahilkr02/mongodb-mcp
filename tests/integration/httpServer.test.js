@@ -54,7 +54,7 @@ describe("HTTP/SSE Transport Server Integration Test", () => {
     expect(res.status).toBe(200);
     expect(res.headers.get("content-type")).toContain("application/json");
     expect(json.info.name).toBe("MongoDB Memory MCP Server API");
-    expect(json.item.length).toBe(4);
+    expect(json.item.length).toBe(5);
   });
 
   it("should return 401 on /sse without authorization header", async () => {
