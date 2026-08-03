@@ -16,16 +16,23 @@ This guide covers everything you need to know: configuring clients (Claude Deskt
    - [Cursor IDE](#b-cursor-ide)
    - [VS Code](#c-vs-code)
    - [Custom Node.js AI Agent Client](#d-custom-nodejs-ai-agent-client)
-5. [User, Project & Memory Management Workflow](#5-user-project--memory-management-workflow)
+5. [Project Creation & Developer Onboarding REST APIs](#5-project-creation--developer-onboarding-rest-apis)
+   - [1. Create Project (`POST /api/projects/create`)](#1-create-project-post-apiprojectscreate)
+   - [2. List Projects (`GET /api/projects`)](#2-list-projects-get-apiprojects)
+   - [3. Register Developer (`POST /api/developers/register`)](#3-register-developer-post-apidevelopersregister)
+   - [4. Generate Project-Bound API Key (`POST /api/keys/generate`)](#4-generate-project-bound-api-key-post-apikeysgenerate)
+   - [5. Generate Project JWT Token (`POST /api/tokens/generate`)](#5-generate-project-jwt-token-post-apitokensgenerate)
+   - [6. Revoke API Key (`POST /api/keys/revoke`)](#6-revoke-api-key-post-apikeysrevoke)
+6. [User, Project & Memory Management Workflow](#6-user-project--memory-management-workflow)
    - [Memory Categories](#memory-categories)
    - [Creating Memories (Tools & Shortcuts)](#creating-memories-tools--shortcuts)
    - [Searching & Retrieving Memories](#searching--retrieving-memories)
    - [Dynamic Resources (`memory://`)](#dynamic-resources-memory)
    - [Reusable Prompt Templates](#reusable-prompt-templates)
-6. [Stateless Authentication (API Key & JWT)](#6-stateless-authentication-api-key--jwt)
-7. [HTTP Network Mode & Postman Integration](#7-http-network-mode--postman-integration)
-8. [Docker & Container Deployment](#8-docker--container-deployment)
-9. [Troubleshooting & FAQs](#9-troubleshooting--faqs)
+7. [Stateless Authentication (API Key & JWT)](#7-stateless-authentication-api-key--jwt)
+8. [HTTP Network Mode & Postman Integration](#8-http-network-mode--postman-integration)
+9. [Docker & Container Deployment](#9-docker--container-deployment)
+10. [Troubleshooting & FAQs](#10-troubleshooting--faqs)
 
 ---
 
@@ -254,7 +261,97 @@ runAgent();
 
 ---
 
-## 5. User, Project & Memory Management Workflow
+## 5. Project Creation & Developer Onboarding REST APIs
+
+Administrators can manage projects, register developers at runtime, and issue project-bound API keys/JWT tokens via Master Admin REST APIs (`X-Admin-API-Key: <API_KEY>`).
+
+### 1. Create Project (`POST /api/projects/create`)
+Creates a new project profile stored in the `projects` MongoDB collection:
+```http
+POST /api/projects/create HTTP/1.1
+Host: localhost:3000
+X-Admin-API-Key: mcp_secret_key_prod_9921
+Content-Type: application/json
+
+{
+  "projectId": "crm-app",
+  "name": "Customer Relationship Management System",
+  "description": "Production CRM project storing auth, architecture, and bug memories.",
+  "tags": ["production", "crm"]
+}
+```
+
+### 2. List Projects (`GET /api/projects`)
+Returns all active projects:
+```http
+GET /api/projects HTTP/1.1
+Host: localhost:3000
+X-Admin-API-Key: mcp_secret_key_prod_9921
+```
+
+### 3. Register Developer (`POST /api/developers/register`)
+Registers a new developer account stored in `developers` MongoDB collection:
+```http
+POST /api/developers/register HTTP/1.1
+Host: localhost:3000
+X-Admin-API-Key: mcp_secret_key_prod_9921
+Content-Type: application/json
+
+{
+  "name": "Jane Developer",
+  "email": "jane@acme.com",
+  "company": "Acme Corp",
+  "projects": ["crm-app"]
+}
+```
+
+### 4. Generate Project-Bound API Key (`POST /api/keys/generate`)
+Generates a cryptographically secure 64-character API key bound strictly to a `projectId`:
+```http
+POST /api/keys/generate HTTP/1.1
+Host: localhost:3000
+X-Admin-API-Key: mcp_secret_key_prod_9921
+Content-Type: application/json
+
+{
+  "developerId": "dev_acme_001",
+  "projectId": "crm-app",
+  "name": "Production Key for CRM App"
+}
+```
+
+### 5. Generate Project JWT Token (`POST /api/tokens/generate`)
+Generates a signed JWT token bound to a developer and project ID:
+```http
+POST /api/tokens/generate HTTP/1.1
+Host: localhost:3000
+X-Admin-API-Key: mcp_secret_key_prod_9921
+Content-Type: application/json
+
+{
+  "developerId": "dev_acme_001",
+  "projectId": "crm-app",
+  "role": "developer",
+  "expiresIn": "30d"
+}
+```
+
+### 6. Revoke API Key (`POST /api/keys/revoke`)
+Instantly revokes an API key:
+```http
+POST /api/keys/revoke HTTP/1.1
+Host: localhost:3000
+X-Admin-API-Key: mcp_secret_key_prod_9921
+Content-Type: application/json
+
+{
+  "keyId": "key_9921a2b3c4d5"
+}
+```
+
+---
+
+## 6. User, Project & Memory Management Workflow
 
 ### Memory Categories (`type`)
 All memories belong to a specific `projectId` and fall into one of 8 standardized types:
@@ -354,7 +451,7 @@ Agents can invoke prompt templates dynamically:
 
 ---
 
-## 6. Stateless Authentication (API Key & JWT)
+## 7. Stateless Authentication (API Key & JWT)
 
 When running in HTTP network mode (`TRANSPORT=http`), the server enforces stateless authentication.
 
@@ -409,7 +506,7 @@ Content-Type: application/json
 
 ---
 
-## 7. HTTP Network Mode & Postman Integration
+## 8. HTTP Network Mode & Postman Integration
 
 ### Starting HTTP Network Mode
 
@@ -424,7 +521,7 @@ Output:
 
 ### Auto-Generated Postman Collection Endpoint
 
-The server automatically generates a complete, downloadable **Postman Collection v2.1.0** containing all 15 tools, 6 resources, 6 prompts, and protocol endpoints:
+The server automatically generates a complete, downloadable **Postman Collection v2.1.0** containing all 15 tools, 6 resources, 6 prompts, Project/Developer management APIs, and protocol endpoints:
 
 ```bash
 # Download Postman Collection
@@ -441,7 +538,7 @@ curl -o mcp_collection.json http://localhost:3000/postman.json
 
 ---
 
-## 8. Docker & Container Deployment
+## 9. Docker & Container Deployment
 
 ### Running with Docker Compose
 
@@ -463,7 +560,7 @@ docker-compose logs -f mcp-server
 
 ---
 
-## 9. Troubleshooting & FAQs
+## 10. Troubleshooting & FAQs
 
 ### Q1: `HeaderMismatchError (-32020)`
 **Cause**: The HTTP request header `Mcp-Method` does not match the JSON-RPC body `"method"`.  
@@ -481,4 +578,4 @@ docker-compose logs -f mcp-server
 
 ### Need Help?
 - Documentation: [docs/TUTORIAL.md](file:///Users/sahil/Projects/mongodb-mcp/docs/TUTORIAL.md)
-- Specs: [2026-08-02-mcp-2026-07-28-spec-update.md](file:///Users/sahil/Projects/mongodb-mcp/docs/superpowers/specs/2026-08-02-mcp-2026-07-28-spec-update.md)
+- Specs: [2026-08-02-developer-onboarding-api-design.md](file:///Users/sahil/Projects/mongodb-mcp/docs/superpowers/specs/2026-08-02-developer-onboarding-api-design.md)
