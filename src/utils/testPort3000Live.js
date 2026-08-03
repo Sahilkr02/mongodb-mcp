@@ -1,4 +1,3 @@
-/* global fetch */
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { SSEClientTransport } from "@modelcontextprotocol/sdk/client/sse.js";
 
@@ -8,7 +7,7 @@ async function testPort3000Live() {
   console.log("=======================================================\n");
 
   const apiKey = "mcp_key_proj_TodoNative_b16b3031cba990fb21b22479d36957ebd73585604e7a6d1c";
-  const sseUrl = new URL("http://localhost:3000/sse");
+  const sseUrl = new globalThis.URL("http://localhost:3000/sse");
 
   try {
     const transport = new SSEClientTransport(sseUrl, {

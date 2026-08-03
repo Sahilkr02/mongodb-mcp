@@ -28,7 +28,7 @@ async function testSseClientHandshake() {
   const app = createHttpServer({ mcpServer, service, apiKey, jwtSecret: "test_secret_32_chars", enableAuth: true });
   const server = app.listen(0);
   const address = server.address();
-  const sseUrl = new URL(`http://localhost:${address.port}/sse`);
+  const sseUrl = new globalThis.URL(`http://localhost:${address.port}/sse`);
 
   console.log(`1. Connecting SSEClientTransport to ${sseUrl.href}...`);
 
