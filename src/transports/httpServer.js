@@ -185,7 +185,20 @@ export function createHttpServer({
       });
     }
 
-    // Handle mandatory server/discover RPC
+    const sessionId = req.query.sessionId;
+    const transport = sseTransports.get(sessionId);
+
+    // If an active SSE session transport exists, delegate to SDK transport handler
+    if (transport) {
+      await transport.handlePostMessage(req, res);
+      return;
+    }
+
+    // ----------------------------------------------------
+    // Stateless RPC Fallbacks (No active SSE session)
+    // ----------------------------------------------------
+
+    // Handle mandatory server/discover RPC statelessly
     if (bodyMethod === "server/discover") {
       const discoveryResult = handleServerDiscover();
       return res.json({
@@ -195,7 +208,7 @@ export function createHttpServer({
       });
     }
 
-    // Handle subscriptions/listen stream
+    // Handle subscriptions/listen stream statelessly
     if (bodyMethod === "subscriptions/listen") {
       res.setHeader("Content-Type", "text/event-stream");
       res.setHeader("Cache-Control", "no-cache");
@@ -210,7 +223,7 @@ export function createHttpServer({
       return;
     }
 
-    // Handle legacy initialize method statelessly for backward compatibility
+    // Handle initialize method statelessly for backward compatibility
     if (bodyMethod === "initialize") {
       return res.json({
         jsonrpc: "2.0",
@@ -235,17 +248,12 @@ export function createHttpServer({
       return res.status(200).end();
     }
 
-    const sessionId = req.query.sessionId;
-    const transport = sseTransports.get(sessionId);
-    if (!transport) {
-      // Stateless direct RPC handling if no session
-      return res.status(200).json({
-        jsonrpc: "2.0",
-        id: req.body?.id || 1,
-        result: { resultType: "complete", message: "RPC processed statelessly" }
-      });
-    }
-    await transport.handlePostMessage(req, res);
+    // Fallback for direct stateless RPCs
+    return res.status(200).json({
+      jsonrpc: "2.0",
+      id: req.body?.id || 1,
+      result: { resultType: "complete", message: "RPC processed statelessly" }
+    });
   });
 
   return app;
