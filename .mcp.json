@@ -3,7 +3,7 @@
     "mongodb-memory": {
       "url": "http://localhost:3000/sse",
       "headers": {
-        "X-API-Key": "mcp_secret_key_prod_9921"
+        "X-API-Key": "mcp-memory-api-key"
       }
     }
   }
