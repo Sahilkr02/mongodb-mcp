@@ -1,6 +1,12 @@
 import { ObjectId } from "mongodb";
 import { getDatabase } from "../database/index.js";
 
+function buildProjectIdFilter(projectId) {
+  if (!projectId) return null;
+  const escaped = String(projectId).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return { $regex: new RegExp(`^${escaped}$`, "i") };
+}
+
 export class MemoryRepository {
   get collection() {
     return getDatabase().collection("memories");
@@ -58,7 +64,7 @@ export class MemoryRepository {
 
   async list({ projectId, type, limit = 20, skip = 0 }) {
     const filter = { isDeleted: false };
-    if (projectId) filter.projectId = projectId;
+    if (projectId) filter.projectId = buildProjectIdFilter(projectId);
     if (type) filter.type = type;
 
     const items = await this.collection
@@ -77,7 +83,7 @@ export class MemoryRepository {
       $text: { $search: query },
       isDeleted: false
     };
-    if (projectId) filter.projectId = projectId;
+    if (projectId) filter.projectId = buildProjectIdFilter(projectId);
     if (type) filter.type = type;
 
     return await this.collection
@@ -92,7 +98,7 @@ export class MemoryRepository {
       tags: { $in: tags },
       isDeleted: false
     };
-    if (projectId) filter.projectId = projectId;
+    if (projectId) filter.projectId = buildProjectIdFilter(projectId);
 
     return await this.collection
       .find(filter)
@@ -103,7 +109,7 @@ export class MemoryRepository {
 
   async findRecent(projectId, limit = 10) {
     const filter = { isDeleted: false };
-    if (projectId) filter.projectId = projectId;
+    if (projectId) filter.projectId = buildProjectIdFilter(projectId);
 
     return await this.collection
       .find(filter)
