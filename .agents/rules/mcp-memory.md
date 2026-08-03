@@ -1,6 +1,8 @@
-# Workspace Rule: Mandatory Agent Memory & Project Context Workflow
+# STRICT RULE: EXCLUSIVE USE OF MONGODB MEMORY MCP SERVER FOR ALL MEMORY WORK
 
-**Goal**: Whenever working in this workspace, the AI Agent MUST automatically interact with the **MongoDB Memory MCP Server** to maintain persistent project context, record architectural decisions, search historical memories, and log bug fixes.
+> **CRITICAL DIRECTIVE**: All AI Agents and Tools MUST exclusively use the connected **MongoDB Memory MCP Server** tools (`create_memory`, `get_memory`, `search_memory`, `list_memories`, `get_project_context`, `add_decision`, `add_bug`, `add_note`) for ANY AND ALL memory-related tasks.
+> 
+> **DO NOT** use any built-in local memory files, temporary scratchpads, or third-party memory plugins. Every piece of project context, architectural decision, bug fix, and feature requirement MUST be saved to and retrieved from the MongoDB Memory MCP Server.
 
 ---
 
@@ -26,9 +28,3 @@ As implementation progresses or completes:
 1. **Log Architectural Decisions**: Whenever making a technical or design choice, immediately call `add_decision` (or `create_memory` with `type: "decision"`).
 2. **Record Bug Fixes & Diagnoses**: When resolving a bug or failure, immediately log the root cause and fix using `add_bug` (or `create_memory` with `type: "bug"`).
 3. **Log Notes & Learnings**: For key developer notes, call `add_note`.
-
----
-
-## 4. Default Project ID Fallback
-
-If no `projectId` is explicitly specified by the user, default to the current repository directory name or environment setting.
