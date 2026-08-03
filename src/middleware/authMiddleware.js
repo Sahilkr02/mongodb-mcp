@@ -1,7 +1,13 @@
 import jwt from "jsonwebtoken";
+import { ApiKeyRepository } from "../repositories/apiKeyRepository.js";
 
-export function createAuthMiddleware({ apiKey, jwtSecret, enabled = true }) {
-  return (req, res, next) => {
+export function createAuthMiddleware({
+  apiKey,
+  jwtSecret,
+  enabled = true,
+  apiKeyRepo = new ApiKeyRepository()
+}) {
+  return async (req, res, next) => {
     if (!enabled) {
       req.auth = { type: "anonymous" };
       return next();
@@ -9,17 +15,35 @@ export function createAuthMiddleware({ apiKey, jwtSecret, enabled = true }) {
 
     const authHeader = req.headers["authorization"] || "";
     const customApiKey = req.headers["x-api-key"] || "";
+    const extractedKey =
+      customApiKey || (authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "");
 
-    // 1. Validate API Key
-    if (
-      (customApiKey && customApiKey === apiKey) ||
-      (authHeader.startsWith("Bearer ") && authHeader.slice(7) === apiKey)
-    ) {
+    // 1. Check Master Admin API Key
+    if (extractedKey && extractedKey === apiKey) {
       req.auth = { type: "api_key", role: "admin" };
       return next();
     }
 
-    // 2. Validate Bearer JWT Token
+    // 2. Dynamic Lookup in MongoDB api_keys Collection
+    if (extractedKey && apiKeyRepo) {
+      try {
+        const dbKeyDoc = await apiKeyRepo.findByKey(extractedKey);
+        if (dbKeyDoc) {
+          await apiKeyRepo.updateLastUsed(dbKeyDoc.keyId);
+          req.auth = {
+            type: "project_api_key",
+            developerId: dbKeyDoc.developerId,
+            projectId: dbKeyDoc.projectId,
+            permissions: dbKeyDoc.permissions
+          };
+          return next();
+        }
+      } catch (_err) {
+        // Fallthrough to JWT check if DB lookup fails or uninitialized
+      }
+    }
+
+    // 3. Validate Bearer JWT Token
     if (authHeader.startsWith("Bearer ")) {
       const token = authHeader.slice(7);
       try {
@@ -34,11 +58,11 @@ export function createAuthMiddleware({ apiKey, jwtSecret, enabled = true }) {
       }
     }
 
-    // 3. No valid credentials provided
+    // 4. No valid credentials provided
     return res.status(401).json({
       error: "Unauthorized",
       message:
-        "Missing authentication credentials. Provide 'Authorization: Bearer <token>' or 'X-API-Key' header."
+        "Missing authentication credentials. Provide valid project API key or JWT token."
     });
   };
 }
