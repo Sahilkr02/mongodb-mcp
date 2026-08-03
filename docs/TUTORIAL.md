@@ -1207,10 +1207,11 @@ Proper integration is essential. Networked setups allow multiple clients to shar
 {
   "mcpServers": {
     "mongo-memory-remote": {
-      "url": "http://localhost:3000/sse",
+      "url": "http://localhost:3000/messages",
+      "type": "streamable-http",
       "headers": {
         "Authorization": "Bearer YOUR_JWT_TOKEN",
-        "x-api-key": "YOUR_API_KEY"
+        "X-API-Key": "mcp-memory-api-key"
       },
       "_meta": {
         "io.modelcontextprotocol/protocolVersion": "2026-07-28",
@@ -1224,21 +1225,22 @@ Proper integration is essential. Networked setups allow multiple clients to shar
 
 ### 4. Line-by-Line Breakdown
 
-- We define a remote MCP server using a URL instead of a command.
-- We supply the required dual authentication headers to pass the security middleware.
+- We define a remote MCP server using a Streamable HTTP URL (`http://localhost:3000/messages`) instead of legacy SSE (`/sse`).
+- We set `"type": "streamable-http"` so modern AI clients (Antigravity, Cursor, Gemini CLI) send direct POST RPCs statelessly over `/messages`.
+- We supply the required dual authentication headers to pass security middleware.
 
 ### 5. Mermaid Diagrams
 
 ```mermaid
 graph LR;
-  ClientApp -->|HTTP GET /sse + Headers| SSE_Endpoint;
-  SSE_Endpoint -->|JSON-RPC via SSE| MCP_Server;
+  ClientApp -->|HTTP POST /messages + Headers| Messages_Endpoint;
+  Messages_Endpoint -->|JSON-RPC 2026-07-28| MCP_Server;
 ```
 
 ### 6. Common Mistakes & Pitfalls
 
-- Forgetting to include the authentication headers, leading to 401 Unauthorized errors.
-- Misconfiguring the SSE endpoint URL in the client.
+- Using legacy `"type": "sse"` with `/sse` in Antigravity or Gemini CLI loaders, which causes session ID mismatch (`session not found`). Use `"url": "http://localhost:3000/messages"` with `"type": "streamable-http"`.
+- Forgetting to include authentication headers, leading to 401 Unauthorized errors.
 
 ### 7. Best Practices
 

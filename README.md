@@ -70,7 +70,29 @@ npm run start:http
 
 ## 🚀 Client Configuration Quick Reference
 
-### Claude Desktop (`claude_desktop_config.json`)
+### Option 1: Streamable HTTP Mode (Antigravity, Cursor, VS Code, Gemini CLI)
+
+For remote or network AI clients, configure Streamable HTTP pointing to `/messages` using `"type": "streamable-http"`:
+
+```json
+{
+  "mcpServers": {
+    "mongodb-memory": {
+      "url": "http://localhost:3000/messages",
+      "type": "streamable-http",
+      "headers": {
+        "X-API-Key": "mcp-memory-api-key"
+      }
+    }
+  }
+}
+```
+
+> **Note**: Avoid using legacy `"type": "sse"` pointing to `/sse` as Antigravity / Gemini CLI handles Streamable HTTP directly over `POST /messages`.
+
+### Option 2: Stdio Subprocess Mode (Claude Desktop, Local AI Tools)
+
+For local desktop environments, launch the server as an embedded subprocess:
 
 ```json
 {
@@ -79,6 +101,7 @@ npm run start:http
       "command": "node",
       "args": ["/Users/sahil/Projects/mongodb-mcp/src/server.js"],
       "env": {
+        "TRANSPORT": "stdio",
         "MONGODB_URI": "mongodb://localhost:27017/agent_memory"
       }
     }
@@ -86,7 +109,7 @@ npm run start:http
 }
 ```
 
-For Cursor, VS Code, Custom Node.js AI Agent scripts, Postman import instructions, and multi-tenant authentication setup, see the [Complete User Guide](docs/USER_GUIDE.md).
+For Custom Node.js AI Agent scripts, Postman import instructions, and multi-tenant authentication setup, see the [Complete User Guide](docs/USER_GUIDE.md).
 
 ---
 
