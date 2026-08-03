@@ -210,6 +210,31 @@ export function createHttpServer({
       return;
     }
 
+    // Handle legacy initialize method statelessly for backward compatibility
+    if (bodyMethod === "initialize") {
+      return res.json({
+        jsonrpc: "2.0",
+        id: req.body?.id || 1,
+        result: {
+          protocolVersion: "2026-07-28",
+          capabilities: {
+            tools: {},
+            resources: {},
+            prompts: {}
+          },
+          serverInfo: {
+            name: "mongodb-memory-mcp",
+            version: "1.0.0"
+          },
+          resultType: "complete"
+        }
+      });
+    }
+
+    if (bodyMethod === "notifications/initialized") {
+      return res.status(200).end();
+    }
+
     const sessionId = req.query.sessionId;
     const transport = sseTransports.get(sessionId);
     if (!transport) {
