@@ -48,6 +48,7 @@ build/
 .project
 .classpath
 .settings/
+*superpowers/
 
 # Operating System Files
 .DS_Store
